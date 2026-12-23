@@ -1,0 +1,30 @@
+# Checks the PR description against .github/pull_request_template.md.
+# Same script as the /create-pr command (.claude/commands/create-pr.md).
+name: pr-check
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  description:
+    # Dependabot writes its own PR text (versions, release notes), not our study-notes sections,
+    # so its PRs skip this check. "[bot]" logins are GitHub's and can't be faked.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Script tests
+        run: |
+          python3 scripts/test_check_pr_body.py
+          python3 .claude/hooks/test_block_secret_files.py
+      # The body is read from the event file inside the script, never pasted into
+      # this shell command (a PR body could contain shell code).
+      - name: Check the PR description
+        run: python3 scripts/check_pr_body.py --event
