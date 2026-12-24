@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Claude Code: personal settings, never committed
+.claude/settings.local.json
+
+# Python bytecode (from the hook and PR-check scripts)
+__pycache__/

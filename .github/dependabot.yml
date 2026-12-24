@@ -1,25 +1,43 @@
+# Dependabot opens PRs that update our dependencies. Review and merge them like any PR; each one
+# gets the security-reviewer agent (AGENTS.md).
+#
+# - cooldown: wait 14 days after a release before proposing it. A bad or hacked release is usually
+#   caught and pulled by then.
+# - groups: all minor and patch updates come as one PR. Major versions come one PR each: read their
+#   release notes first.
+# Security problems don't wait for these schedules: Dependabot alerts (a repo setting) flag a
+# vulnerable package at once.
 version: 2
 updates:
-  - package-ecosystem: "npm"
-    directory: "/" 
+  # The GitHub Actions in .github/workflows, pinned to commit SHAs (a tag can be moved; a SHA can't).
+  - package-ecosystem: github-actions
+    directory: /
     schedule:
-      interval: "weekly"
-      day: "wednesday"
-    open-pull-requests-limit: 10 
-    rebase-strategy: "auto"
-    allow:
-      - dependency-type: "direct"
-    ignore:
-      - dependency-name: "nodemailer"
+      interval: monthly
+    cooldown:
+      default-days: 14
     groups:
-      minor-and-patch-updates:
-        patterns:
-          - "*"
-        update-types:
-          - "minor"
-          - "patch"
-      major-updates:
-        patterns:
-          - "*"
-        update-types:
-          - "major"
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: chore
+
+  # The app's npm packages. Moves to /web in phase 2.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14
+    open-pull-requests-limit: 10
+    allow:
+      - dependency-type: direct
+    ignore:
+      # Kept on 6.x on purpose (PR #48, downgradeNodemailer): no major bumps, patches still come.
+      - dependency-name: nodemailer
+        update-types: ['version-update:semver-major']
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: chore
