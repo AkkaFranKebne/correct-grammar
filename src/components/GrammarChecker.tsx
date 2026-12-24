@@ -40,8 +40,8 @@ export default function GrammarChecker() {
     // Setting the API endpoint for grammar checking.
     api: "/api/check-grammar",
     onError: (error) => {
-      console.error("Error:", error);
-      setError(JSON.parse(error.message).error);
+      // The server streams a plain-text message (never JSON), safe to show as is.
+      setError(error.message);
     },
   });
 
