@@ -39,6 +39,9 @@ export async function POST(req: NextRequest): Promise<Response> {
       // gpt-3.5-turbo was shut down on 2026-10-23. gpt-6-luna is the cheapest
       // current model ($0.10 / $0.50 per 1M tokens). Phase 5 moves the id to config.
       model: openai("gpt-6-luna"),
+      // AI SDK 4 sends temperature 0 by default, and reasoning models like
+      // gpt-6-luna accept only 1 (OpenAI: 400 unsupported_value).
+      temperature: 1,
       messages: [
         {
           role: "system",
