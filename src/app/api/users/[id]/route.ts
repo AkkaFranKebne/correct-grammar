@@ -13,7 +13,6 @@ export async function DELETE(
   // Retrieve the current session using the provided authentication options
   const session = await getServerSession(authOptions);
 
-  //@ts-expect-error  temporary fix
   if (!session || session.user.role !== "ADMIN") {
     // Check if the session is invalid or if the user does not have an ADMIN role, return a 403 Forbidden response if the user is not authorized
     return NextResponse.json({ message: "Forbidden" }, { status: 403 });
