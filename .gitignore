@@ -11,14 +11,14 @@ node_modules/
 !.yarn/versions
 
 # testing
-coverage/
+/web/coverage/
 
 # next.js
 .next/
-out/
+/web/out/
 
 # production
-build/
+/web/build/
 
 # misc
 .DS_Store
