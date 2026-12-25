@@ -1,10 +1,11 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcrypt";
-import dotenv from "dotenv";
-import crypto from "crypto";
+import crypto from "node:crypto";
 
-dotenv.config();
 
+// Next.js and the Prisma CLI load .env themselves; this plain script has to.
+// Strict on purpose: the seed only runs locally (npx prisma db seed).
+process.loadEnvFile(".env");
 const prisma = new PrismaClient();
 
 async function main() {
