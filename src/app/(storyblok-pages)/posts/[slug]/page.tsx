@@ -41,11 +41,11 @@ export async function generateMetadata({
   const { story } = response.data;
 
   return {
-    title: `${story.content.title} | BlogMaster`,
-    description: `Read ${story.content.title} on BlogMaster`,
+    title: `${story.content.title} | cg.`,
+    description: `Read ${story.content.title} on cg.`,
     openGraph: {
       title: story.content.title,
-      description: `Read ${story.content.title} on BlogMaster`,
+      description: `Read ${story.content.title} on cg.`,
       images: story.content.image?.filename
         ? [
             {
