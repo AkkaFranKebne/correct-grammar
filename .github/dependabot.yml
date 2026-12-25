@@ -48,15 +48,10 @@ updates:
       # Matches the Node major we run (.nvmrc); bump both together.
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
-      # Cleanup (phase 2): picks the Prisma line (client and CLI together), deletes the
-      # Storyblok demo layout that used lucide's removed brand icons (now deleted, so 1.x can come).
+      # Cleanup (phase 2) picks the Prisma line: client and CLI move together.
       - dependency-name: prisma
         update-types: ['version-update:semver-major']
       - dependency-name: '@prisma/client'
-        update-types: ['version-update:semver-major']
-      - dependency-name: lucide-react
-        update-types: ['version-update:semver-major']
-      - dependency-name: dotenv
         update-types: ['version-update:semver-major']
       # AI rewrite (phase 5): ai, @ai-sdk/* and zod share peer versions.
       - dependency-name: ai
