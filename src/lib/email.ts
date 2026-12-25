@@ -16,6 +16,9 @@ export async function sendEmail({ to, subject, text, html }: EmailOptions) {
   const transporter = nodemailer.createTransport({
     host: process.env.EMAIL_SERVER_HOST,
     port: parseInt(process.env.EMAIL_SERVER_PORT || "587"),
+    // Refuse to send the password unencrypted: without this, a server reply with
+    // STARTTLS stripped (by someone on the network) makes the login go in plain text.
+    requireTLS: true,
     auth: {
       user: process.env.EMAIL_SERVER_USER,
       pass: process.env.EMAIL_SERVER_PASSWORD,
