@@ -10,7 +10,7 @@ type PostPageProps = Promise<{ slug: string }>;
 // Function to fetch a single post from Storyblok
 async function fetchPost(slug: string) {
   const sbParams: ISbStoriesParams = {
-    version: "draft",
+    version: "published",
   };
 
   try {
@@ -65,7 +65,7 @@ export async function generateMetadata({
 // Generate static params for all post pages
 export async function generateStaticParams() {
   const sbParams: ISbStoriesParams = {
-    version: "draft",
+    version: "published",
     starts_with: "posts/",
     is_startpage: false,
     per_page: 100,

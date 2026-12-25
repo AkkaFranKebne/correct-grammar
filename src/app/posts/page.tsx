@@ -18,7 +18,7 @@ interface StoryblokStory {
 // Function to fetch all posts from Storyblok
 async function fetchPosts() {
   const sbParams: ISbStoriesParams = {
-    version: "draft",
+    version: "published",
     starts_with: "posts/", // This filters stories that start with "posts/"
     is_startpage: false, // Exclude the folder itself
     per_page: 100, // Adjust based on how many posts you expect

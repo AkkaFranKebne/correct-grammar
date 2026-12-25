@@ -1,3 +1,4 @@
+import "server-only";
 import { storyblokInit, apiPlugin } from "@storyblok/react/rsc";
 import Page from "@/components/storyblok/Page";
 import Feature from "@/components/storyblok/Feature";
@@ -9,7 +10,8 @@ import PostPage from "@/components/storyblok/PostPage";
 
 export const getStoryblokApi = () => {
   return storyblokInit({
-    accessToken: process.env.NEXT_PUBLIC_STORYBLOK_PREVIEW_TOKEN,
+    // A Public token (published content only), never sent to the browser.
+    accessToken: process.env.STORYBLOK_TOKEN,
     use: [apiPlugin],
     components: {
       feature: Feature,

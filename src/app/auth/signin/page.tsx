@@ -15,7 +15,7 @@ export default async function SignInPage() {
 }
 
 async function fetchData() {
-  const sbParams: ISbStoriesParams = { version: "draft" };
+  const sbParams: ISbStoriesParams = { version: "published" };
 
   const storyblokApi: StoryblokClient = getStoryblokApi()();
   return storyblokApi.get(`cdn/stories/sign-in`, sbParams);
