@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { getStoryblokApi } from "@/lib/storyblok";
 import type { Metadata } from "next";
-import { PostPageStoryblok } from "../../../../component-types-sb";
+import { PostPageStoryblok } from "../../../component-types-sb";
 
 interface StoryblokStory {
   uuid: string;
