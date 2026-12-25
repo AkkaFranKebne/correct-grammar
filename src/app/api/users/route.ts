@@ -3,7 +3,7 @@ import prisma from "@/lib/prisma"; // Prisma client instance from the lib/prisma
 import { getServerSession } from "next-auth/next"; // to handle session management
 import { authOptions } from "../auth/[...nextauth]/authOptions";
 import { sendEmail } from "@/lib/email";
-import crypto from "crypto";
+import crypto from "node:crypto";
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   // Retrieve the current session using the provided authentication options

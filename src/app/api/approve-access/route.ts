@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { sendEmail } from "@/lib/email"; // to send emails.
-import crypto from "crypto"; // to generate random tokens.
+import crypto from "node:crypto"; // to generate random tokens.
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "../auth/[...nextauth]/authOptions";
 
