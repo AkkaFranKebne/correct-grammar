@@ -6,7 +6,9 @@
 # - groups: all minor and patch updates come as one PR. Major versions come one PR each: read their
 #   release notes first.
 # Security problems don't wait for these schedules: Dependabot alerts (a repo setting) flag a
-# vulnerable package at once.
+# vulnerable package at once. But the ignore rules below also stop security-update PRs that would
+# need an ignored major, so check the Security tab's alerts too. Ignore majors only, never a whole
+# package.
 version: 2
 updates:
   # The GitHub Actions in .github/workflows, pinned to commit SHAs (a tag can be moved; a SHA can't).
@@ -57,6 +59,7 @@ updates:
       - dependency-name: dotenv
         update-types: ['version-update:semver-major']
       - dependency-name: openai # not imported anywhere
+        update-types: ['version-update:semver-major']
       # AI rewrite (phase 5): ai, @ai-sdk/* and zod share peer versions.
       - dependency-name: ai
         update-types: ['version-update:semver-major']
@@ -66,6 +69,7 @@ updates:
       - dependency-name: next-auth
         update-types: ['version-update:semver-major']
       - dependency-name: '@storyblok/react'
+        update-types: ['version-update:semver-major']
     groups:
       minor-and-patch:
         update-types: [minor, patch]
