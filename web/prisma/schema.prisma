@@ -1,6 +1,9 @@
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  // Pooled (PgBouncer): for the app's many short queries.
+  url       = env("DATABASE_URL")
+  // Direct: for prisma migrate, which needs one long session with locks.
+  directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
 generator client {
