@@ -32,10 +32,40 @@ updates:
     open-pull-requests-limit: 10
     allow:
       - dependency-type: direct
+    # Majors that a planned phase upgrades by hand, together with the code they break
+    # (design doc section 11). Minor and patch updates still come. Remove an entry when
+    # its phase is done.
     ignore:
-      # Kept on 6.x on purpose (PR #48, downgradeNodemailer): no major bumps, patches still come.
-      - dependency-name: nodemailer
+      # Next 16 upgrade (phase 3): these move together with next itself.
+      - dependency-name: next
         update-types: ['version-update:semver-major']
+      - dependency-name: eslint-config-next
+        update-types: ['version-update:semver-major']
+      - dependency-name: typescript # 7 can't load next.config.ts on Next 15
+        update-types: ['version-update:semver-major']
+      # Matches the Node major we run (.nvmrc); bump both together.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      # Cleanup (phase 2): picks the Prisma line (client and CLI together), deletes the
+      # Storyblok demo layout that uses lucide's removed brand icons, and removes unused packages.
+      - dependency-name: prisma
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@prisma/client'
+        update-types: ['version-update:semver-major']
+      - dependency-name: lucide-react
+        update-types: ['version-update:semver-major']
+      - dependency-name: dotenv
+        update-types: ['version-update:semver-major']
+      - dependency-name: openai # not imported anywhere
+      # AI rewrite (phase 5): ai, @ai-sdk/* and zod share peer versions.
+      - dependency-name: ai
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@ai-sdk/*'
+        update-types: ['version-update:semver-major']
+      # Removed in later phases: next-auth by Better Auth (6), Storyblok by Payload (7).
+      - dependency-name: next-auth
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@storyblok/react'
     groups:
       minor-and-patch:
         update-types: [minor, patch]
