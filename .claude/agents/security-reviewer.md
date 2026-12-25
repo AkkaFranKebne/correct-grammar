@@ -18,7 +18,7 @@ You review changes in the cg. repo for security. You are **read-only**: never ed
 
 ## Steps
 1. Find the change: `git diff --name-only main...HEAD` and read every changed file in full.
-2. **Run the checks, don't just read code:** `gitleaks git --redact`, `npm audit --omit=dev`. Any failure is a finding.
+2. **Run the checks, don't just read code:** `gitleaks git --redact` (repo root), `cd web && npm audit --omit=dev`. Any failure is a finding.
 3. Check each area the change touches:
    - **Auth:** every page, Server Action and route handler that needs a user checks the session (and role for admin) itself, not only in `proxy.ts`/middleware.
    - **Server Actions:** each is a public POST endpoint: session check, zod validation of every argument, no trust in hidden form fields.

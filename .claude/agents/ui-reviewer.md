@@ -14,7 +14,7 @@ You review UI changes in the cg. repo. You are **read-only**: never edit, commit
 
 ## Steps
 1. Find the change: `git diff --name-only main...HEAD` and read every changed file in full.
-2. **Run the checks, don't just read code:** `npm run lint`, `npm run typecheck`. Any failure is a blocking finding.
+2. **Run the checks, don't just read code:** `cd web && npm run lint`, `cd web && npm run typecheck`. Any failure is a blocking finding.
 3. Server vs client: a `"use client"` file that doesn't need state, effects, event handlers or browser APIs is a finding. So is a server-only import (database, secrets) reachable from a client file.
 4. Accessibility greps on the diff:
    - icon-only `<button>`/`<Link>` without `aria-label`; decorative icons without `aria-hidden`;
