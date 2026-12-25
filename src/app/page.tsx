@@ -27,7 +27,6 @@ export default async function Home() {
 
   // if the user's access status is not "APPROVED" returns a message indicating that access is pending.
 
-  //@ts-expect-error  temporary fix
   if (session.user.accessStatus !== "APPROVED") {
     return (
       <div className="container mx-auto p-4">
@@ -42,7 +41,6 @@ export default async function Home() {
 
   // Queries the database to find the user by their ID and selects the password field
   const user = await prisma.user.findUnique({
-    //@ts-expect-error  temporary fix
     where: { id: session.user.id },
     select: { password: true },
   });
