@@ -41,7 +41,7 @@ export async function generateMetadata({
   const { story } = response.data;
 
   return {
-    title: `${story.content.title} | cg.`,
+    title: story.content.title,
     description: `Read ${story.content.title} on cg.`,
     openGraph: {
       title: story.content.title,
