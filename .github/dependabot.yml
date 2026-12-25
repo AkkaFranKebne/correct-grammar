@@ -24,9 +24,9 @@ updates:
     commit-message:
       prefix: chore
 
-  # The app's npm packages. Moves to /web in phase 2.
+  # The app's npm packages (web/package.json).
   - package-ecosystem: npm
-    directory: /
+    directory: /web
     schedule:
       interval: monthly
     cooldown:
@@ -45,6 +45,8 @@ updates:
         update-types: ['version-update:semver-major']
       - dependency-name: typescript # 7 can't load next.config.ts on Next 15
         update-types: ['version-update:semver-major']
+      - dependency-name: eslint # eslint-config-next 15 doesn't support ESLint 10
+        update-types: ['version-update:semver-major']
       # Matches the Node major we run (.nvmrc); bump both together.
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
@@ -53,10 +55,13 @@ updates:
         update-types: ['version-update:semver-major']
       - dependency-name: '@prisma/client'
         update-types: ['version-update:semver-major']
-      # AI rewrite (phase 5): ai, @ai-sdk/* and zod share peer versions.
+      # AI rewrite (phase 5): ai, @ai-sdk/* and zod share peer versions;
+      # framer-motion is used only by GrammarChecker, which this phase rebuilds.
       - dependency-name: ai
         update-types: ['version-update:semver-major']
       - dependency-name: '@ai-sdk/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: framer-motion
         update-types: ['version-update:semver-major']
       # Removed in later phases: next-auth by Better Auth (6), Storyblok by Payload (7).
       - dependency-name: next-auth
