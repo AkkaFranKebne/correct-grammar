@@ -10,7 +10,8 @@ const prisma = new PrismaClient();
 
 async function main() {
   try {
-    const adminEmail = process.env.ADMIN_EMAIL;
+    // Lower-case like every stored email: sign-in looks emails up exactly.
+    const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
     const adminPassword = process.env.ADMIN_PASSWORD;
 
     if (!adminEmail || !adminPassword) {
@@ -51,7 +52,8 @@ async function main() {
         },
       });
 
-      console.log("Admin user created:", adminUser);
+      // The id only: the row holds the password hash and any reset token.
+      console.log("Admin user created:", adminUser.id);
     }
 
     console.log("Seeding completed successfully.");
