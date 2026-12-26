@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# cg. (Correct Grammar)
 
-## Getting Started
+Paste a text, get it back corrected, with each change and a short reason. Access is by invitation: you request it, an admin approves.
 
-First, run the development server:
+The app is being rewritten phase by phase, for learning purposes. The plan and every decision behind it live in the [design doc](https://claude.ai/artifact/UZBdM4nVYXWpRc6b8REMdg); the rules for working in the repo (people and AI agents) are in [AGENTS.md](AGENTS.md).
+
+## What's where
+
+| Path | What |
+|---|---|
+| `web/` | The Next.js app: `src/`, `prisma/`, its own `package.json` |
+| `.github/` | CI, the PR template and check, the Neon cleanup workflow, Dependabot |
+| `.claude/` | Claude Code agents, skills, commands and hooks |
+| `scripts/` | Repo tooling, such as the PR description check |
+
+## Run it locally
+
+You need Node (version in `.nvmrc`) and the env files `web/.env` and `web/.env.local`, which aren't in git: ask the owner.
 
 ```bash
-cd web && npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+nvm use
+cd web
+npm ci
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Before pushing: `npm run lint` and `npm run typecheck` (CI runs both). All commands are in [AGENTS.md](AGENTS.md#commands).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Databases
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Postgres on Neon, one branch per environment:
 
-## Learn More
+| Who | Neon branch |
+|---|---|
+| Production (Vercel) | `main` |
+| Each PR preview (Vercel) | its own `preview/<git-branch>`, copied from `dev`, deleted when the PR closes |
+| Your machine | `dev` |
 
-To learn more about Next.js, take a look at the following resources:
+Schema changes are Prisma migrations in `web/prisma/migrations/`. Every build runs `prisma migrate deploy`, so a migration reaches a PR's own preview database first, and production only when the PR merges. Never point a local env file at `main`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploys
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Vercel builds `web/`:
+- every push to a PR branch gets a preview deploy;
+- every merge to `main` deploys to production.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+There are no manual production deploys.

@@ -125,7 +125,7 @@ export default function AdminPanel({ initialUsers }: { initialUsers: User[] }) {
       )}
       <ul
         className="space-y-2"
-        aria-description="List of the users with removal buttons"
+        aria-label="Users"
       >
         {users.map((user) => (
           <li
