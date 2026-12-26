@@ -9,24 +9,25 @@ export default async function SetPasswordPage({
   searchParams: Promise<{ token?: string | string[] }>;
 }) {
   const { token } = await searchParams;
-  const tokenString =  Array.isArray(token) ? token[0] : token;
+  const tokenString = Array.isArray(token) ? token[0] : token;
 
   if (!tokenString) {
     return (
-      <div className="container mx-auto p-4">
+      <main className="container mx-auto p-4">
+        <h1 className="text-2xl font-bold mb-4">Set Your Password</h1>
         <Alert variant="destructive">
           <AlertDescription>
             Invalid or missing token. Please use the link provided in your email.
           </AlertDescription>
         </Alert>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="container mx-auto p-4">
+    <main className="container mx-auto p-4">
       <h1 className="text-2xl font-bold mb-4">Set Your Password</h1>
       <SetPasswordForm token={tokenString} />
-    </div>
+    </main>
   );
 }
