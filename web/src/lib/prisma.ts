@@ -5,8 +5,6 @@ import { PrismaClient } from "@prisma/client";
 Ensures that only one instance of PrismaClient is created and reused throughout the application.
 */
 
-/* eslint-disable no-var */
-
 // The declare global block extends the global scope to include a prisma variable of type PrismaClient or undefined, to avoid TypeScript errors when accessing global.prisma.
 declare global {
   var prisma: PrismaClient | undefined;
