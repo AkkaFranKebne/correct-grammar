@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,13 +9,10 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 
 interface SetPasswordFormProps {
   token: string;
-  onPasswordSet: () => void;
 }
 
-export default function SetPasswordForm({
-  token,
-  onPasswordSet,
-}: SetPasswordFormProps) {
+export default function SetPasswordForm({ token }: SetPasswordFormProps) {
+  const router = useRouter();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
@@ -38,7 +36,7 @@ export default function SetPasswordForm({
       });
 
       if (response.ok) {
-        onPasswordSet();
+        router.push("/auth/signin");
       } else {
         const data = await response.json();
         setError(data.message || "Error setting password");

@@ -52,6 +52,17 @@ export default function GrammarChecker() {
     }
   }, []);
 
+  const adjustHeight = () => {
+    // choosing the bigger hight as the default height for both elements, but with minimum height of 150px
+    if (textareaRef.current && outputRef.current) {
+      const inputHeight = textareaRef.current.scrollHeight;
+      const outputHeight = outputRef.current.scrollHeight;
+      const maxHeight = Math.max(inputHeight, outputHeight, 150);
+      textareaRef.current.style.height = `${maxHeight}px`;
+      outputRef.current.style.height = `${maxHeight}px`;
+    }
+  };
+
   useEffect(() => {
     // Adjusting the height of the Textarea and the output div based on the content
     if (inputText || completion) {
@@ -70,17 +81,6 @@ export default function GrammarChecker() {
       return () => clearTimeout(timer);
     }
   }, [error]); // Re-run this effect when the error changes
-
-  const adjustHeight = () => {
-    // choosing the bigger hight as the default height for both elements, but with minimum height of 150px
-    if (textareaRef.current && outputRef.current) {
-      const inputHeight = textareaRef.current.scrollHeight;
-      const outputHeight = outputRef.current.scrollHeight;
-      const maxHeight = Math.max(inputHeight, outputHeight, 150);
-      textareaRef.current.style.height = `${maxHeight}px`;
-      outputRef.current.style.height = `${maxHeight}px`;
-    }
-  };
 
   const handleCheck = () => {
     // send text to the API for grammar checking
