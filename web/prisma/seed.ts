@@ -10,7 +10,8 @@ const prisma = new PrismaClient();
 
 async function main() {
   try {
-    const adminEmail = process.env.ADMIN_EMAIL;
+    // Lower-case like every stored email: sign-in looks emails up exactly.
+    const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
     const adminPassword = process.env.ADMIN_PASSWORD;
 
     if (!adminEmail || !adminPassword) {
