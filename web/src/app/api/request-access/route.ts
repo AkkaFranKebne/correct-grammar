@@ -6,6 +6,17 @@ import { readEmail, readName, escapeHtml, errorName } from "@/lib/input";
 export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
     //Parse the JSON body of the incoming request to extract the email and name fields
+    // Who gets access requests: a setting, kept out of the (public) code.
+    const adminEmail = process.env.ADMIN_EMAIL;
+    if (!adminEmail) {
+      // Checked before saving, so no request is stored that nobody is told about.
+      console.error("request-access: ADMIN_EMAIL is not set");
+      return NextResponse.json(
+        { message: "Error submitting access request" },
+        { status: 500 }
+      );
+    }
+
     const body = await req.json();
     // Anyone on the internet can call this route: check both fields before use.
     const email = readEmail(body?.email);
@@ -24,7 +35,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
     // Send an email notification to the admin with the user's name and email, along with a link to approve the access request.
     await sendEmail({
-      to: "ewa.wrobel@gmail.com",
+      to: adminEmail,
       subject: "New Access Request from Correct Grammar App",
       text: `${name} (${email}) has requested access to the Correct Grammar app.`,
       html: `
