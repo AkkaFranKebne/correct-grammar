@@ -245,7 +245,7 @@ export default function GrammarChecker() {
             </Alert>
             {/* Progress indicator that animates from full width to zero over 5 seconds */}
             <motion.div
-              className="absolute bottom-0 left-0 h-2 bg-white bg-opacity-50"
+              className="absolute bottom-0 left-0 h-2 bg-white/50"
               variants={progressVariants}
               initial="start"
               animate="end"
