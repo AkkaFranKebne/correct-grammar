@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { errorName } from "@/lib/input";
 
 /*
 sending emails using the nodemailer library
@@ -36,7 +37,8 @@ export async function sendEmail({ to, subject, text, html }: EmailOptions) {
     });
     console.log("Email sent successfully");
   } catch (error) {
-    console.error("Error sending email:", error);
+    // The type only: an SMTP error holds the server reply and the recipients.
+    console.error("Error sending email:", errorName(error));
     throw new Error("Failed to send email");
   }
 }
