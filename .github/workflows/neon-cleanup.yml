@@ -30,8 +30,12 @@ jobs:
           set -euo pipefail
           api="https://console.neon.tech/api/v2/projects/$NEON_PROJECT_ID/branches"
           # Exact name match: a name that starts with preview/ can never be main or dev.
-          id=$(curl -fsS -H "Authorization: Bearer $NEON_API_KEY" "$api" \
-            | jq -r --arg name "$BRANCH" '.branches[] | select(.name == $name) | .id')
+          # search= narrows the list on Neon's side (so paging can't hide the branch);
+          # -G with --data-urlencode puts it in the URL, encoded.
+          id=$(curl -fsS -G -H "Authorization: Bearer $NEON_API_KEY" \
+              --data-urlencode "search=$BRANCH" "$api" \
+            | jq -r --arg name "$BRANCH" \
+              'first(.branches[] | select(.name == $name) | .id) // empty')
           if [ -z "$id" ]; then
             echo "No Neon branch named $BRANCH: nothing to delete."
             exit 0
