@@ -1,0 +1,40 @@
+# Deletes a PR's Neon preview database when the PR closes (merged or not).
+# Vercel's Neon integration makes one branch per preview deploy, named preview/<git-branch>.
+# Neon would delete it anyway once Vercel deletes the deployments (about 30 days);
+# this frees the slot at once (the Free plan allows 10 branches).
+name: neon-cleanup
+
+on:
+  pull_request:
+    types: [closed]
+
+# The job only calls Neon's API: it needs no GitHub permissions and no checkout.
+permissions: {}
+
+jobs:
+  delete-preview-branch:
+    # Fork PRs get no secrets (and no Neon branch), so they skip.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Plain curl, not neondatabase/delete-branch-action: that action pastes the branch
+      # name into its shell script and installs neonctl unpinned next to the API key.
+      - name: Delete the preview database branch
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          # An id, not a secret: useless without the API key.
+          NEON_PROJECT_ID: odd-paper-95033392
+          BRANCH: preview/${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          api="https://console.neon.tech/api/v2/projects/$NEON_PROJECT_ID/branches"
+          # Exact name match: a name that starts with preview/ can never be main or dev.
+          id=$(curl -fsS -H "Authorization: Bearer $NEON_API_KEY" "$api" \
+            | jq -r --arg name "$BRANCH" '.branches[] | select(.name == $name) | .id')
+          if [ -z "$id" ]; then
+            echo "No Neon branch named $BRANCH: nothing to delete."
+            exit 0
+          fi
+          curl -fsS -X DELETE -H "Authorization: Bearer $NEON_API_KEY" "$api/$id" > /dev/null
+          echo "Deleted Neon branch $BRANCH."
