@@ -4,9 +4,9 @@ import "server-only";
 // req.json() returns any: these turn "anything" into a known shape, or null.
 // Phase 6 replaces them with zod schemas in Server Actions.
 
-// No spaces, quotes or angle brackets (HTML), and no , or ; (a mailer reads them
+// No spaces or control characters, no quotes or angle brackets (HTML), and no , or ; (a mailer reads them
 // as a list of several recipients).
-const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/;
+const EMAIL = /^[^\s\u0000-\u001F\u007F@<>"',;]+@[^\s\u0000-\u001F\u007F@<>"',;]+\.[^\s\u0000-\u001F\u007F@<>"',;]+$/;
 
 // A trimmed, lower-cased email, or null. 254 is the longest valid address.
 export function readEmail(value: unknown): string | null {

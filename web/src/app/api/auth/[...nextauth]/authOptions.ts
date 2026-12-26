@@ -27,9 +27,13 @@ export const authOptions: NextAuthOptions = {
         ) {
           return null;
         }
-        const user = await prisma.user.findUnique({
-          // Saved trimmed and lower-case (readEmail), so look it up the same way.
-          where: { email: credentials.email.trim().toLowerCase() },
+        // Case-insensitive: new emails are saved lower-case (readEmail), older
+        // rows may have capitals. The email is a checked string, so it can't be
+        // a Prisma filter here.
+        const user = await prisma.user.findFirst({
+          where: {
+            email: { equals: credentials.email.trim(), mode: "insensitive" },
+          },
         });
         if (!user || !user.password) {
           throw new Error("User not found");
