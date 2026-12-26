@@ -288,7 +288,7 @@ export default function GrammarChecker() {
                 </AnimatePresence>
               </CardTitle>
             </CardHeader>
-            <CardContent className="flex-grow">
+            <CardContent className="grow">
               <Textarea
                 ref={textareaRef}
                 placeholder="Enter your text here and press Enter to check grammar..."
@@ -299,7 +299,7 @@ export default function GrammarChecker() {
                   adjustHeight();
                 }}
                 onKeyDown={handleKeyDown}
-                className="w-full h-[150px] min-h-[150px] resize-none !text-base text-gray-900 border-none bg-gray-50 focus:ring-2 focus:ring-blue-500 !font-sans"
+                className="w-full h-[150px] min-h-[150px] resize-none text-base! text-gray-900 border-none bg-gray-50 focus:ring-2 focus:ring-blue-500 font-sans!"
                 aria-label="Input text for grammar checking"
                 aria-describedby="input-description"
               />
@@ -419,7 +419,7 @@ export default function GrammarChecker() {
                 </AnimatePresence>
               </CardTitle>
             </CardHeader>
-            <CardContent className="flex-grow">
+            <CardContent className="grow">
               {/* Output container with subtle fade-in animation */}
               <motion.div
                 initial={{ opacity: 0.8 }}
