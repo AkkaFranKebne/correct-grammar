@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"; // used to handle incoming HTTP requests and send responses in a Next.js API route.
 import prisma from "@/lib/prisma"; // Prisma client instance from the lib/prisma module. This is used to interact with the database
 import bcrypt from "bcrypt"; // to hash the password
+import { errorName } from "@/lib/input";
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   // Parse the JSON body of the incoming request to extract the token and password fields.
@@ -57,8 +58,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
     return NextResponse.json({ message: "Password set successfully" });
   } catch (error) {
-    // The error's name only: a Prisma error's message can contain the query's values.
-    console.error("Error setting password:", error instanceof Error ? error.name : "unknown");
+    console.error("Error setting password:", errorName(error));
     return NextResponse.json(
       { message: "Error setting password" },
       { status: 500 }

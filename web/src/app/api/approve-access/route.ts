@@ -4,6 +4,7 @@ import { sendEmail } from "@/lib/email"; // to send emails.
 import crypto from "node:crypto"; // to generate random tokens.
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "../auth/[...nextauth]/authOptions";
+import { errorName } from "@/lib/input";
 
 export async function GET(req: NextRequest): Promise<NextResponse> {
   // Only a signed-in admin may approve. The link in the admin email is a public
@@ -61,7 +62,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     // Redirect to the access-approved page
     return NextResponse.redirect(new URL("/access-approved", req.url));
   } catch (error) {
-    console.error("Error approving access:", error);
+    console.error("Error approving access:", errorName(error));
     return NextResponse.json(
       { message: "Error approving access" },
       { status: 500 }

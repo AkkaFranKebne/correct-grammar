@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth/next"; // to handle session manageme
 import { authOptions } from "../auth/[...nextauth]/authOptions";
 import { sendEmail } from "@/lib/email";
 import crypto from "node:crypto";
+import { readEmail, errorName } from "@/lib/input";
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   // Retrieve the current session using the provided authentication options
@@ -16,7 +17,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
   try {
     // Parse the request body to extract the email field
-    const { email } = await req.json();
+    const body = await req.json();
+    const email = readEmail(body?.email);
+    if (!email) {
+      return NextResponse.json({ message: "Invalid email" }, { status: 400 });
+    }
 
     // Generate a random reset token and set the expiry date to 24 hours from now
     const resetToken = crypto.randomBytes(32).toString("hex");
@@ -45,9 +50,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       `,
     });
 
-    return NextResponse.json(user);
+    // Only what the admin list shows: the row also holds the live set-password token.
+    return NextResponse.json({ id: user.id, email: user.email, role: user.role });
   } catch (error) {
-    console.error("Error creating user:", error);
+    console.error("Error creating user:", errorName(error));
     return NextResponse.json(
       { message: "Error creating user" },
       { status: 500 }

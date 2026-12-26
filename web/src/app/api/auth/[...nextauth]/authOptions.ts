@@ -19,11 +19,21 @@ export const authOptions: NextAuthOptions = {
       },
       // the function to handle user authentication
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
+        if (
+          typeof credentials?.email !== "string" ||
+          typeof credentials?.password !== "string" ||
+          !credentials.email ||
+          !credentials.password
+        ) {
           return null;
         }
-        const user = await prisma.user.findUnique({
-          where: { email: credentials.email },
+        // Case-insensitive: new emails are saved lower-case (readEmail), older
+        // rows may have capitals. The email is a checked string, so it can't be
+        // a Prisma filter here.
+        const user = await prisma.user.findFirst({
+          where: {
+            email: { equals: credentials.email.trim(), mode: "insensitive" },
+          },
         });
         if (!user || !user.password) {
           throw new Error("User not found");
