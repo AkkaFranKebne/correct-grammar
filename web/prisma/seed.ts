@@ -52,7 +52,8 @@ async function main() {
         },
       });
 
-      console.log("Admin user created:", adminUser);
+      // The id only: the row holds the password hash and any reset token.
+      console.log("Admin user created:", adminUser.id);
     }
 
     console.log("Seeding completed successfully.");
