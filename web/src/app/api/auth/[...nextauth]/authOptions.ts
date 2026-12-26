@@ -3,6 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import prisma from "@/lib/prisma";
 import bcrypt from "bcrypt";
+import { readEmail, escapeLike } from "@/lib/input";
 
 /*
 Configuration used by NextAuth to handle user sign-in, sign-out, and session management
@@ -27,13 +28,15 @@ export const authOptions: NextAuthOptions = {
         ) {
           return null;
         }
+        const email = readEmail(credentials.email);
+        if (!email) {
+          return null;
+        }
         // Case-insensitive: new emails are saved lower-case (readEmail), older
-        // rows may have capitals. The email is a checked string, so it can't be
-        // a Prisma filter here.
+        // rows may have capitals. Postgres runs this as ILIKE, so % and _ are
+        // escaped: unescaped, "a%" would match any email starting with "a".
         const user = await prisma.user.findFirst({
-          where: {
-            email: { equals: credentials.email.trim(), mode: "insensitive" },
-          },
+          where: { email: { equals: escapeLike(email), mode: "insensitive" } },
         });
         if (!user || !user.password) {
           throw new Error("User not found");
