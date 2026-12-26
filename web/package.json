@@ -9,7 +9,7 @@
     "dev": "next dev",
     "build": "npm run prisma:migrate && npm run prisma:generate && next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "prisma:migrate": "CHECKPOINT_DISABLE=1 prisma migrate deploy",
     "prisma:generate": "CHECKPOINT_DISABLE=1 prisma generate",
     "postinstall": "npm run prisma:generate",
