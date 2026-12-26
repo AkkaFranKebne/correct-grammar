@@ -58,6 +58,8 @@ App commands run in `web/`, after `nvm use` at the repo root (Node version: `.nv
 - Never render user or model text as HTML (`dangerouslySetInnerHTML`). React's normal escaping only.
 - Never paste user text into the AI instruction: it goes in its own `user` message (design doc section 5).
 - Never use `$queryRawUnsafe`. Raw SQL uses the tagged `$queryRaw`, which sends values as parameters.
+- Never point a local env file at the production database (Neon `main`): `npm run build` runs `prisma migrate deploy` on whatever database it points to. Local work uses `dev`.
+- Never deploy to production by hand (`vercel --prod`, "Promote to Production" of a preview): production deploys come only from merges to `main`, so only reviewed migrations reach it.
 - Never read or print `.env` files, by any tool, including the shell (`cat`, `grep`). For Claude Code, `.claude/settings.json` blocks the Read, Edit and Write tools, and a hook (`.claude/hooks/block_secret_files.py`) refuses shell commands that name a `.env` or `.pem` file. Don't work around them: ask the owner.
 - Never query user data without the session's user id in the query itself (`where: { id, userId }`, not `where: { id }`). Shared links also check `shared`.
 - Never trust a Server Action's arguments or hidden form fields: validate every argument with zod.

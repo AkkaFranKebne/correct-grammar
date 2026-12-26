@@ -7,9 +7,10 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "npm run prisma:generate && next build",
+    "build": "npm run prisma:migrate && npm run prisma:generate && next build",
     "start": "next start",
     "lint": "next lint",
+    "prisma:migrate": "prisma migrate deploy",
     "prisma:generate": "prisma generate",
     "postinstall": "npm run prisma:generate",
     "pull-sb-components": "storyblok pull-components --space 328152 --region eu",
