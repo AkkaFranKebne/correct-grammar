@@ -3,6 +3,7 @@ import prisma from "@/lib/prisma"; // Prisma client instance from the lib/prisma
 import { getServerSession } from "next-auth/next"; // to handle session management
 import { authOptions } from "../../auth/[...nextauth]/authOptions";
 import { sendEmail } from "@/lib/email";
+import { errorName } from "@/lib/input";
 
 export async function DELETE(
   request: NextRequest,
@@ -36,7 +37,7 @@ export async function DELETE(
 
     return NextResponse.json({ message: "User deleted successfully" });
   } catch (error) {
-    console.error("Error deleting user:", error);
+    console.error("Error deleting user:", errorName(error));
     return NextResponse.json(
       { message: "Error deleting user" },
       { status: 500 }

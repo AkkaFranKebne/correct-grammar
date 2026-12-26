@@ -19,7 +19,12 @@ export const authOptions: NextAuthOptions = {
       },
       // the function to handle user authentication
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
+        if (
+          typeof credentials?.email !== "string" ||
+          typeof credentials?.password !== "string" ||
+          !credentials.email ||
+          !credentials.password
+        ) {
           return null;
         }
         const user = await prisma.user.findUnique({
