@@ -35,6 +35,12 @@ export function escapeHtml(text: string): string {
     .replaceAll("'", "&#039;");
 }
 
+// For Prisma's case-insensitive equals, which Postgres runs as ILIKE: there,
+// % and _ are wildcards and \ escapes them. Escaped, ILIKE only ignores case.
+export function escapeLike(text: string): string {
+  return text.replace(/[\\%_]/g, (c) => "\\" + c);
+}
+
 // What a catch block may log: the error's type, never its message
 // (a Prisma error's message can contain the values the user sent).
 export function errorName(error: unknown): string {
