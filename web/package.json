@@ -29,6 +29,7 @@
     "@radix-ui/react-label": "^2.1.20",
     "@radix-ui/react-slot": "^1.1.1",
     "@storyblok/react": "^5.4.23",
+    "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/typography": "^0.5.16",
     "ai": "^4.0.18",
     "bcrypt": "^6.0.0",
@@ -43,6 +44,7 @@
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
     "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5",
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
@@ -60,7 +62,6 @@
     "@prisma/client@6.19.3": true,
     "@prisma/engines@6.19.3": true,
     "bcrypt@6.0.0": true,
-    "fsevents@2.3.3": true,
     "prisma@6.19.3": true
   },
   "overrides": {
