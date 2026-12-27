@@ -70,19 +70,9 @@ export default function GrammarChecker() {
     }
   }, [inputText, completion]);
 
-  // Automatically dismiss the error after 5 seconds
-  useEffect(() => {
-    if (error) {
-      const timer = setTimeout(() => {
-        setError(null);
-      }, 5000);
-
-      // Clean up the timer if the component unmounts or if error changes
-      return () => clearTimeout(timer);
-    }
-  }, [error]); // Re-run this effect when the error changes
-
   const handleCheck = () => {
+    // a new attempt replaces the old error; errors never disappear by themselves
+    setError(null);
     // send text to the API for grammar checking
     complete(inputText);
     if (outputRef.current) {
@@ -185,18 +175,6 @@ export default function GrammarChecker() {
     },
   };
 
-  // A progress indicator animation variant
-  const progressVariants: Variants = {
-    start: { width: "100%" },
-    end: {
-      width: "0%",
-      transition: {
-        duration: 5, // 5 seconds to match the timeout
-        ease: "linear", // Constant speed reduction
-      },
-    },
-  };
-
   // Button animation - for interactive elements that respond to user input
   const buttonVariants: Variants = {
     hover: { scale: 1.05 }, // Grow slightly on hover
@@ -224,285 +202,289 @@ export default function GrammarChecker() {
   // skips movement (transform, layout) and keeps only fades. CSS can't reach these: they run in JS.
   return (
     <MotionConfig reducedMotion="user">
-    <motion.div
-      className="space-y-4"
-      variants={containerVariants}
-      initial="hidden" // Start with the "hidden" variant
-      animate="visible" // Animate to the "visible" variant
-    >
-      {/* AnimatePresence enables exit animations when components are removed */}
-      <AnimatePresence>
-        {error && (
-          // Error alert with entrance, exit animations, and auto-dismiss after 5 seconds
-          <motion.div
-            variants={alertVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit" // This animation plays when the error is cleared
-            className="relative overflow-hidden" // Added to contain the progress bar
-          >
-            <Alert variant="destructive">
-              <AlertCircle className="h-4 w-4" />
-              <AlertTitle>Error</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-            {/* Progress indicator that animates from full width to zero over 5 seconds */}
+      <motion.div
+        className="space-y-4"
+        variants={containerVariants}
+        initial="hidden" // Start with the "hidden" variant
+        animate="visible" // Animate to the "visible" variant
+      >
+        {/* AnimatePresence enables exit animations when components are removed */}
+        <AnimatePresence>
+          {error && (
+            // Error alert with entrance and exit animations. It stays until the user acts:
+            // Dismiss, Clear, or a new Check (design inventory: "Errors stay until the user acts").
             <motion.div
-              className="absolute bottom-0 left-0 h-2 bg-destructive/40"
-              variants={progressVariants}
-              initial="start"
-              animate="end"
-            />
+              variants={alertVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit" // This animation plays when the error is cleared
+              className="relative"
+            >
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertTitle>Error</AlertTitle>
+                <AlertDescription>
+                  {error}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="mt-2"
+                    onClick={() => setError(null)}
+                  >
+                    Dismiss
+                  </Button>
+                </AlertDescription>
+              </Alert>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <div className="grid gap-4 md:grid-cols-2">
+          <motion.div variants={cardVariants}>
+            <Card className="flex flex-col">
+              <CardHeader>
+                <CardTitle className="flex justify-between items-center text-lg font-semibold min-h-11">
+                  <h1>Input Text</h1>
+                  {/* AnimatePresence handles the mounting/unmounting of the clear button */}
+                  <AnimatePresence>
+                    {inputText && (
+                      // Clear button appears with a scale animation when there's input
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0 }} // Start invisible and tiny
+                        animate={{ opacity: 1, scale: 1 }} // Grow to full size
+                        exit={{ opacity: 0, scale: 0 }} // Shrink when removed
+                        transition={{ type: "spring", damping: 15 }}
+                      >
+                        <motion.div
+                          variants={buttonVariants}
+                          whileHover="hover"
+                          whileTap="tap"
+                        >
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={handleClear}
+                            aria-label="Clear input"
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </motion.div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="grow">
+                <Textarea
+                  ref={textareaRef}
+                  placeholder="Enter your text here and press Enter to check grammar..."
+                  value={inputText}
+                  onChange={(e) => {
+                    setInputText(e.target.value);
+                    // making the Textarea height adjust to the content
+                    adjustHeight();
+                  }}
+                  onKeyDown={handleKeyDown}
+                  className="w-full h-[150px] min-h-[150px] resize-none"
+                  aria-label="Input text for grammar checking"
+                  aria-describedby="input-description"
+                />
+                <span id="input-description" className="sr-only">
+                  Enter the text you want to check for grammar and spelling, then
+                  press Enter to check
+                </span>
+                {/* Interactive button with hover and tap animations */}
+                <motion.div
+                  className="mt-2 md:hidden"
+                  variants={buttonVariants}
+                  whileHover="hover" // Apply hover variant when mouse is over
+                  whileTap="tap" // Apply tap variant when clicked
+                >
+                  <Button
+                    onClick={handleCheck}
+                    disabled={isLoading}
+                    className="w-full"
+                  >
+                    {isLoading ? (
+                      // Loading animation with pulsing dots
+                      <motion.div
+                        variants={loadingVariants}
+                        animate="animate" // Continuously animate using the defined variant
+                        className="flex items-center"
+                      >
+                        <span className="mr-2">Checking</span>
+                        <span className="flex space-x-1">
+                          <span className="size-1.5 bg-primary-foreground rounded-full"></span>
+                          <span className="size-1.5 bg-primary-foreground rounded-full"></span>
+                          <span className="size-1.5 bg-primary-foreground rounded-full"></span>
+                        </span>
+                      </motion.div>
+                    ) : (
+                      "Check Grammar"
+                    )}
+                  </Button>
+                </motion.div>
+              </CardContent>
+            </Card>
           </motion.div>
-        )}
-      </AnimatePresence>
-      <div className="grid gap-4 md:grid-cols-2">
-        <motion.div variants={cardVariants}>
-          <Card className="flex flex-col">
-            <CardHeader>
-              <CardTitle className="flex justify-between items-center text-lg font-semibold min-h-11">
-                <h1>Input Text</h1>
-                {/* AnimatePresence handles the mounting/unmounting of the clear button */}
-                <AnimatePresence>
-                  {inputText && (
-                    // Clear button appears with a scale animation when there's input
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0 }} // Start invisible and tiny
-                      animate={{ opacity: 1, scale: 1 }} // Grow to full size
-                      exit={{ opacity: 0, scale: 0 }} // Shrink when removed
-                      transition={{ type: "spring", damping: 15 }}
-                    >
+          <motion.div variants={cardVariants}>
+            <Card className="flex flex-col">
+              <CardHeader>
+                <CardTitle className="flex justify-between items-center text-lg font-semibold min-h-11">
+                  <h1>Corrected Text</h1>
+                  {/* AnimatePresence for the action buttons that appear when there's output */}
+                  <AnimatePresence>
+                    {completion && (
                       <motion.div
-                        variants={buttonVariants}
-                        whileHover="hover"
-                        whileTap="tap"
+                        initial={{ opacity: 0, scale: 0 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0 }}
+                        transition={{ type: "spring", damping: 15 }}
+                        className="flex gap-2"
                       >
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={handleClear}
-                          aria-label="Clear input"
+                        <motion.div
+                          variants={buttonVariants}
+                          whileHover="hover"
+                          whileTap="tap"
+                          animate={isCopied ? "copied" : ""}
                         >
-                          <X className="h-4 w-4" />
-                        </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={handleCopy}
+                            aria-label={
+                              isCopied
+                                ? "Copied to clipboard"
+                                : "Copy to clipboard"
+                            }
+                          >
+                            {/* AnimatePresence with mode="wait" ensures one animation completes before the next starts */}
+                            <AnimatePresence mode="wait">
+                              {isCopied ? (
+                                // Check icon animation when copied
+                                <motion.div
+                                  key="check" // Unique key helps Framer Motion identify which element is which
+                                  initial={{ scale: 0 }}
+                                  animate={{ scale: 1 }}
+                                  exit={{ scale: 0 }}
+                                  transition={{ duration: 0.2 }}
+                                >
+                                  <CheckCircle2 className="size-4" />
+                                </motion.div>
+                              ) : (
+                                // Copy icon animation
+                                <motion.div
+                                  key="copy"
+                                  initial={{ scale: 0 }}
+                                  animate={{ scale: 1 }}
+                                  exit={{ scale: 0 }}
+                                  transition={{ duration: 0.2 }}
+                                >
+                                  <Copy className="h-4 w-4" />
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                          </Button>
+                        </motion.div>
+                        <motion.div
+                          variants={buttonVariants}
+                          whileHover="hover"
+                          whileTap="tap"
+                        >
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={handleClear}
+                            aria-label="Clear input and output"
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </motion.div>
                       </motion.div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="grow">
-              <Textarea
-                ref={textareaRef}
-                placeholder="Enter your text here and press Enter to check grammar..."
-                value={inputText}
-                onChange={(e) => {
-                  setInputText(e.target.value);
-                  // making the Textarea height adjust to the content
-                  adjustHeight();
-                }}
-                onKeyDown={handleKeyDown}
-                className="w-full h-[150px] min-h-[150px] resize-none"
-                aria-label="Input text for grammar checking"
-                aria-describedby="input-description"
-              />
-              <span id="input-description" className="sr-only">
-                Enter the text you want to check for grammar and spelling, then
-                press Enter to check
-              </span>
-              {/* Interactive button with hover and tap animations */}
-              <motion.div
-                className="mt-2 md:hidden"
-                variants={buttonVariants}
-                whileHover="hover" // Apply hover variant when mouse is over
-                whileTap="tap" // Apply tap variant when clicked
-              >
-                <Button
-                  onClick={handleCheck}
-                  disabled={isLoading}
-                  className="w-full"
+                    )}
+                  </AnimatePresence>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="grow">
+                {/* Output container with subtle fade-in animation */}
+                <motion.div
+                  initial={{ opacity: 0.8 }}
+                  animate={{
+                    opacity: 1,
+                    transition: { duration: 0.3 },
+                  }}
+                  className="relative"
                 >
-                  {isLoading ? (
-                    // Loading animation with pulsing dots
-                    <motion.div
-                      variants={loadingVariants}
-                      animate="animate" // Continuously animate using the defined variant
-                      className="flex items-center"
-                    >
-                      <span className="mr-2">Checking</span>
-                      <span className="flex space-x-1">
-                        <span className="size-1.5 bg-primary-foreground rounded-full"></span>
-                        <span className="size-1.5 bg-primary-foreground rounded-full"></span>
-                        <span className="size-1.5 bg-primary-foreground rounded-full"></span>
-                      </span>
-                    </motion.div>
-                  ) : (
-                    "Check Grammar"
-                  )}
-                </Button>
-              </motion.div>
-            </CardContent>
-          </Card>
-        </motion.div>
-        <motion.div variants={cardVariants}>
-          <Card className="flex flex-col">
-            <CardHeader>
-              <CardTitle className="flex justify-between items-center text-lg font-semibold min-h-11">
-                <h1>Corrected Text</h1>
-                {/* AnimatePresence for the action buttons that appear when there's output */}
-                <AnimatePresence>
-                  {completion && (
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0 }}
-                      transition={{ type: "spring", damping: 15 }}
-                      className="flex gap-2"
-                    >
+                  <div
+                    ref={outputRef}
+                    className="w-full h-[150px] min-h-[150px] px-3 py-2 rounded-md border border-input bg-transparent dark:bg-input/30 shadow-xs overflow-auto text-base"
+                    tabIndex={0}
+                    role="region"
+                    aria-live="polite"
+                    aria-atomic="true"
+                    aria-relevant="additions text"
+                    aria-label="Corrected text output"
+                    aria-describedby="output-description"
+                  >
+                    {/* Loading spinner animation with rotation */}
+                    {isLoading ? (
                       <motion.div
-                        variants={buttonVariants}
-                        whileHover="hover"
-                        whileTap="tap"
-                        animate={isCopied ? "copied" : ""}
-                      >
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={handleCopy}
-                          aria-label={
-                            isCopied
-                              ? "Copied to clipboard"
-                              : "Copy to clipboard"
-                          }
-                        >
-                          {/* AnimatePresence with mode="wait" ensures one animation completes before the next starts */}
-                          <AnimatePresence mode="wait">
-                            {isCopied ? (
-                              // Check icon animation when copied
-                              <motion.div
-                                key="check" // Unique key helps Framer Motion identify which element is which
-                                initial={{ scale: 0 }}
-                                animate={{ scale: 1 }}
-                                exit={{ scale: 0 }}
-                                transition={{ duration: 0.2 }}
-                              >
-                                <CheckCircle2 className="size-4" />
-                              </motion.div>
-                            ) : (
-                              // Copy icon animation
-                              <motion.div
-                                key="copy"
-                                initial={{ scale: 0 }}
-                                animate={{ scale: 1 }}
-                                exit={{ scale: 0 }}
-                                transition={{ duration: 0.2 }}
-                              >
-                                <Copy className="h-4 w-4" />
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </Button>
-                      </motion.div>
-                      <motion.div
-                        variants={buttonVariants}
-                        whileHover="hover"
-                        whileTap="tap"
-                      >
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={handleClear}
-                          aria-label="Clear input and output"
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      </motion.div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="grow">
-              {/* Output container with subtle fade-in animation */}
-              <motion.div
-                initial={{ opacity: 0.8 }}
-                animate={{
-                  opacity: 1,
-                  transition: { duration: 0.3 },
-                }}
-                className="relative"
-              >
-                <div
-                  ref={outputRef}
-                  className="w-full h-[150px] min-h-[150px] px-3 py-2 rounded-md border border-input bg-transparent dark:bg-input/30 shadow-xs overflow-auto text-base"
-                  tabIndex={0}
-                  role="region"
-                  aria-live="polite"
-                  aria-atomic="true"
-                  aria-relevant="additions text"
-                  aria-label="Corrected text output"
-                  aria-describedby="output-description"
-                >
-                  {/* Loading spinner animation with rotation */}
-                  {isLoading ? (
-                    <motion.div
-                      className="flex items-center justify-center h-full text-muted-foreground"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                    >
-                      <motion.div
-                        animate={{
-                          rotate: 360, // Rotate a full 360 degrees
-                        }}
-                        transition={{
-                          repeat: Number.POSITIVE_INFINITY, // Loop forever
-                          duration: 1.5,
-                          ease: "linear", // Constant speed rotation
-                        }}
-                        className="mr-2 size-5 border-2 border-border border-t-foreground rounded-full"
-                      />
-                      <span>Processing...</span>
-                    </motion.div>
-                  ) : (
-                    // AnimatePresence for smooth transition between placeholder and result
-                    <AnimatePresence mode="wait">
-                      <motion.div
-                        key={completion ? "result" : "placeholder"} // Change key to trigger animation when content type changes
+                        className="flex items-center justify-center h-full text-muted-foreground"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.3 }}
                       >
-                        {completion ? (
-                          // Result text fades in with a slight delay after loading completes
-                          <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{
-                              opacity: 1,
-                              transition: {
-                                delay: 0.1, // Small delay for a more polished feel
-                                duration: 0.5,
-                              },
-                            }}
-                          >
-                            {completion}
-                          </motion.div>
-                        ) : (
-                          "Corrected text will appear here..."
-                        )}
+                        <motion.div
+                          animate={{
+                            rotate: 360, // Rotate a full 360 degrees
+                          }}
+                          transition={{
+                            repeat: Number.POSITIVE_INFINITY, // Loop forever
+                            duration: 1.5,
+                            ease: "linear", // Constant speed rotation
+                          }}
+                          className="mr-2 size-5 border-2 border-border border-t-foreground rounded-full"
+                        />
+                        <span>Processing...</span>
                       </motion.div>
-                    </AnimatePresence>
-                  )}
-                </div>
-                <span id="output-description" className="sr-only">
-                  This area displays the corrected version of your input text
-                </span>
-              </motion.div>
-            </CardContent>
-          </Card>
-        </motion.div>
-      </div>
-    </motion.div>
+                    ) : (
+                      // AnimatePresence for smooth transition between placeholder and result
+                      <AnimatePresence mode="wait">
+                        <motion.div
+                          key={completion ? "result" : "placeholder"} // Change key to trigger animation when content type changes
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.3 }}
+                        >
+                          {completion ? (
+                            // Result text fades in with a slight delay after loading completes
+                            <motion.div
+                              initial={{ opacity: 0 }}
+                              animate={{
+                                opacity: 1,
+                                transition: {
+                                  delay: 0.1, // Small delay for a more polished feel
+                                  duration: 0.5,
+                                },
+                              }}
+                            >
+                              {completion}
+                            </motion.div>
+                          ) : (
+                            "Corrected text will appear here..."
+                          )}
+                        </motion.div>
+                      </AnimatePresence>
+                    )}
+                  </div>
+                  <span id="output-description" className="sr-only">
+                    This area displays the corrected version of your input text
+                  </span>
+                </motion.div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </div>
+      </motion.div>
     </MotionConfig>
   );
 }
