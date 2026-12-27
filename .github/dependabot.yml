@@ -38,19 +38,13 @@ updates:
     # (design doc section 11). Minor and patch updates still come. Remove an entry when
     # its phase is done.
     ignore:
-      # Next 16 upgrade (phase 3): these move together with next itself.
-      - dependency-name: next
-        update-types: ['version-update:semver-major']
-      - dependency-name: eslint-config-next
-        update-types: ['version-update:semver-major']
-      - dependency-name: typescript # 7 can't load next.config.ts on Next 15
-        update-types: ['version-update:semver-major']
-      - dependency-name: eslint # eslint-config-next 15 doesn't support ESLint 10
+      # eslint-config-next 16 supports TypeScript below 6.1 only; lift with its support.
+      - dependency-name: typescript
         update-types: ['version-update:semver-major']
       # Matches the Node major we run (.nvmrc); bump both together.
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
-      # Cleanup (phase 2) picks the Prisma line: client and CLI move together.
+      # Phase 2 chose to stay on this Prisma line; client and CLI move together.
       - dependency-name: prisma
         update-types: ['version-update:semver-major']
       - dependency-name: '@prisma/client'
