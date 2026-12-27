@@ -92,7 +92,7 @@ export default async function Posts() {
                   />
                 ) : (
                   <div className="w-full h-full bg-muted flex items-center justify-center">
-                    <span className="text-muted-foreground">No image</span>
+                    <span className="text-foreground/70">No image</span>
                   </div>
                 )}
               </div>
