@@ -45,3 +45,6 @@ next-env.d.ts
 
 # Python bytecode (from the hook and PR-check scripts)
 __pycache__/
+
+# Written by next dev (upgrade reminders block); our agent rules are the root AGENTS.md
+/web/AGENTS.md
