@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle, Copy, CheckCircle2, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, type Variants } from "framer-motion";
 
 /* 
   Framer Motion Animation Guide:
@@ -139,7 +139,7 @@ export default function GrammarChecker() {
   // They help organize animations and enable parent-child relationships
 
   // Container animation - controls the overall component animation and coordinates child animations
-  const containerVariants = {
+  const containerVariants: Variants = {
     hidden: { opacity: 0 }, // Initial state - fully transparent
     visible: {
       opacity: 1, // Final state - fully visible
@@ -151,7 +151,7 @@ export default function GrammarChecker() {
   };
 
   // Card animation - slides cards up from below with a spring physics effect
-  const cardVariants = {
+  const cardVariants: Variants = {
     hidden: { y: 20, opacity: 0 }, // Start 20px below final position and invisible
     visible: {
       y: 0, // Move to final position
@@ -165,7 +165,7 @@ export default function GrammarChecker() {
   };
 
   // Alert animation - for error messages that need to appear and disappear smoothly
-  const alertVariants = {
+  const alertVariants: Variants = {
     hidden: { opacity: 0, y: -20, scale: 0.95 }, // Start slightly above, smaller and invisible
     visible: {
       opacity: 1,
@@ -186,7 +186,7 @@ export default function GrammarChecker() {
   };
 
   // A progress indicator animation variant
-  const progressVariants = {
+  const progressVariants: Variants = {
     start: { width: "100%" },
     end: {
       width: "0%",
@@ -198,7 +198,7 @@ export default function GrammarChecker() {
   };
 
   // Button animation - for interactive elements that respond to user input
-  const buttonVariants = {
+  const buttonVariants: Variants = {
     hover: { scale: 1.05 }, // Grow slightly on hover
     tap: { scale: 0.95 }, // Shrink slightly when clicked
     copied: {
@@ -209,7 +209,7 @@ export default function GrammarChecker() {
   };
 
   // Loading animation - creates a pulsing effect for loading indicators
-  const loadingVariants = {
+  const loadingVariants: Variants = {
     animate: {
       opacity: [0.5, 1, 0.5], // Keyframes for opacity: dim → bright → dim
       transition: {
