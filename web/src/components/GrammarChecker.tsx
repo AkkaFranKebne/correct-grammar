@@ -218,23 +218,25 @@ export default function GrammarChecker() {
               initial="hidden"
               animate="visible"
               exit="exit" // This animation plays when the error is cleared
-              className="relative"
             >
               <Alert variant="destructive">
                 <AlertCircle className="h-4 w-4" />
                 <AlertTitle>Error</AlertTitle>
-                <AlertDescription>
-                  {error}
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="mt-2"
-                    onClick={() => setError(null)}
-                  >
-                    Dismiss
-                  </Button>
-                </AlertDescription>
+                <AlertDescription>{error}</AlertDescription>
               </Alert>
+              {/* Outside role="alert", so it isn't read as part of the message.
+                  Default size: h-11, a 44 px target. */}
+              <Button
+                variant="outline"
+                className="mt-2"
+                onClick={() => {
+                  setError(null);
+                  // the button unmounts; give focus back to the text field, like Clear does
+                  textareaRef.current?.focus();
+                }}
+              >
+                Dismiss
+              </Button>
             </motion.div>
           )}
         </AnimatePresence>
