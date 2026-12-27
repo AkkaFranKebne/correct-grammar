@@ -51,7 +51,7 @@ export default function SetPasswordForm({ token }: SetPasswordFormProps) {
       <div>
         <Label
           htmlFor="password"
-          className="text-base font-medium text-gray-900"
+          className="text-base"
         >
           New Password
         </Label>
@@ -62,7 +62,7 @@ export default function SetPasswordForm({ token }: SetPasswordFormProps) {
           onChange={(e) => setPassword(e.target.value)}
           required
           minLength={8}
-          className="mt-1 text-base text-gray-900 bg-gray-50 focus:ring-2 focus:ring-blue-500"
+          className="mt-1"
           aria-describedby="password-description"
         />
       </div>
@@ -72,7 +72,7 @@ export default function SetPasswordForm({ token }: SetPasswordFormProps) {
       <div>
         <Label
           htmlFor="confirmPassword"
-          className="text-base font-medium text-gray-900"
+          className="text-base"
         >
           Confirm Password
         </Label>
@@ -83,7 +83,7 @@ export default function SetPasswordForm({ token }: SetPasswordFormProps) {
           onChange={(e) => setConfirmPassword(e.target.value)}
           required
           minLength={8}
-          className="mt-1 text-base text-gray-900 bg-gray-50 focus:ring-2 focus:ring-blue-500"
+          className="mt-1"
           aria-describedby="confirm-password-description"
         />
       </div>
@@ -92,7 +92,7 @@ export default function SetPasswordForm({ token }: SetPasswordFormProps) {
       </span>
       <Button
         type="submit"
-        className="w-full bg-blue-600 hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 text-base font-medium"
+        className="w-full"
       >
         Set Password
       </Button>

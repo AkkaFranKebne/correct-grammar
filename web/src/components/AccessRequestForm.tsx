@@ -41,7 +41,7 @@ export default function AccessRequestForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <Label htmlFor="name" className="text-base font-medium text-gray-900">
+        <Label htmlFor="name" className="text-base">
           Name
         </Label>
         <Input
@@ -50,7 +50,7 @@ export default function AccessRequestForm() {
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
-          className="mt-1 text-base text-gray-900 bg-gray-50 focus:ring-2 focus:ring-blue-500"
+          className="mt-1"
           aria-describedby="name-description"
         />
       </div>
@@ -58,7 +58,7 @@ export default function AccessRequestForm() {
         Enter your full name
       </span>
       <div>
-        <Label htmlFor="email" className="text-base font-medium text-gray-900">
+        <Label htmlFor="email" className="text-base">
           Email
         </Label>
         <Input
@@ -67,7 +67,7 @@ export default function AccessRequestForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
-          className="mt-1 text-base text-gray-900 bg-gray-50 focus:ring-2 focus:ring-blue-500"
+          className="mt-1"
           aria-describedby="email-description"
         />
       </div>
@@ -76,7 +76,7 @@ export default function AccessRequestForm() {
       </span>
       <Button
         type="submit"
-        className="w-full bg-blue-600 hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 text-base font-medium"
+        className="w-full"
       >
         Request Access
       </Button>

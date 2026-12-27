@@ -83,11 +83,11 @@ export default function AdminPanel({ initialUsers }: { initialUsers: User[] }) {
 
   return (
     <div className="container mx-auto p-4">
-      <h1 className="text-2xl font-bold mb-4 text-gray-900">Admin Panel</h1>
+      <h1 className="text-2xl font-bold mb-4">Admin Panel</h1>
       <form onSubmit={addUser} className="mb-4">
         <Label
           htmlFor="newUserEmail"
-          className="text-base font-medium text-gray-900"
+          className="text-base"
         >
           Add User
         </Label>
@@ -98,17 +98,14 @@ export default function AdminPanel({ initialUsers }: { initialUsers: User[] }) {
             value={newUserEmail}
             onChange={(e) => setNewUserEmail(e.target.value)}
             required
-            className="grow text-base text-gray-900 bg-white border-gray-300 focus:ring-2 focus:ring-blue-500"
+            className="grow"
             aria-describedby="add-user-description"
           />
           <span id="add-user-description" className="sr-only">
             Enter a valid email address for the new user (minimum 8 characters)
           </span>
 
-          <Button
-            type="submit"
-            className="bg-blue-600 hover:bg-blue-700 text-white focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 text-base font-medium"
-          >
+          <Button type="submit">
             Add
           </Button>
         </div>
@@ -130,14 +127,14 @@ export default function AdminPanel({ initialUsers }: { initialUsers: User[] }) {
         {users.map((user) => (
           <li
             key={user.id}
-            className="flex justify-between items-center p-2 bg-gray-100 rounded"
+            className="flex justify-between items-center gap-2 p-2 bg-muted rounded-md"
           >
-            <span className="text-base text-gray-900">
+            <span className="min-w-0 break-all text-base">
               {user.email} ({user.role})
             </span>
             <Button
               onClick={() => removeUser(user.id)}
-              className="bg-red-600 hover:bg-red-700 text-white focus:ring-2 focus:ring-red-500 focus:ring-offset-2 text-base font-medium"
+              variant="destructive"
             >
               Remove
             </Button>

@@ -245,7 +245,7 @@ export default function GrammarChecker() {
             </Alert>
             {/* Progress indicator that animates from full width to zero over 5 seconds */}
             <motion.div
-              className="absolute bottom-0 left-0 h-2 bg-white/50"
+              className="absolute bottom-0 left-0 h-2 bg-destructive/40"
               variants={progressVariants}
               initial="start"
               animate="end"
@@ -257,7 +257,7 @@ export default function GrammarChecker() {
         <motion.div variants={cardVariants}>
           <Card className="flex flex-col">
             <CardHeader>
-              <CardTitle className="flex justify-between items-center text-lg font-semibold text-gray-900 h-8">
+              <CardTitle className="flex justify-between items-center text-lg font-semibold min-h-11">
                 <h1>Input Text</h1>
                 {/* AnimatePresence handles the mounting/unmounting of the clear button */}
                 <AnimatePresence>
@@ -299,7 +299,7 @@ export default function GrammarChecker() {
                   adjustHeight();
                 }}
                 onKeyDown={handleKeyDown}
-                className="w-full h-[150px] min-h-[150px] resize-none text-base! text-gray-900 border-none bg-gray-50 focus:ring-2 focus:ring-blue-500 font-sans!"
+                className="w-full h-[150px] min-h-[150px] resize-none"
                 aria-label="Input text for grammar checking"
                 aria-describedby="input-description"
               />
@@ -317,7 +317,7 @@ export default function GrammarChecker() {
                 <Button
                   onClick={handleCheck}
                   disabled={isLoading}
-                  className="w-full bg-blue-600 hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                  className="w-full"
                 >
                   {isLoading ? (
                     // Loading animation with pulsing dots
@@ -328,9 +328,9 @@ export default function GrammarChecker() {
                     >
                       <span className="mr-2">Checking</span>
                       <span className="flex space-x-1">
-                        <span className="h-1.5 w-1.5 bg-white rounded-full"></span>
-                        <span className="h-1.5 w-1.5 bg-white rounded-full"></span>
-                        <span className="h-1.5 w-1.5 bg-white rounded-full"></span>
+                        <span className="size-1.5 bg-primary-foreground rounded-full"></span>
+                        <span className="size-1.5 bg-primary-foreground rounded-full"></span>
+                        <span className="size-1.5 bg-primary-foreground rounded-full"></span>
                       </span>
                     </motion.div>
                   ) : (
@@ -344,7 +344,7 @@ export default function GrammarChecker() {
         <motion.div variants={cardVariants}>
           <Card className="flex flex-col">
             <CardHeader>
-              <CardTitle className="flex justify-between items-center text-lg font-semibold text-gray-900 h-8">
+              <CardTitle className="flex justify-between items-center text-lg font-semibold min-h-11">
                 <h1>Corrected Text</h1>
                 {/* AnimatePresence for the action buttons that appear when there's output */}
                 <AnimatePresence>
@@ -383,7 +383,7 @@ export default function GrammarChecker() {
                                 exit={{ scale: 0 }}
                                 transition={{ duration: 0.2 }}
                               >
-                                <CheckCircle2 className="h-4 w-4 text-green-600" />
+                                <CheckCircle2 className="size-4" />
                               </motion.div>
                             ) : (
                               // Copy icon animation
@@ -431,7 +431,7 @@ export default function GrammarChecker() {
               >
                 <div
                   ref={outputRef}
-                  className="w-full h-[150px] min-h-[150px] p-2 rounded-md overflow-auto text-base text-gray-900 bg-gray-50 font-sans"
+                  className="w-full h-[150px] min-h-[150px] px-3 py-2 rounded-md border border-input bg-transparent dark:bg-input/30 shadow-xs overflow-auto text-base"
                   tabIndex={0}
                   role="region"
                   aria-live="polite"
@@ -443,7 +443,7 @@ export default function GrammarChecker() {
                   {/* Loading spinner animation with rotation */}
                   {isLoading ? (
                     <motion.div
-                      className="flex items-center justify-center h-full text-gray-500"
+                      className="flex items-center justify-center h-full text-muted-foreground"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                     >
@@ -456,7 +456,7 @@ export default function GrammarChecker() {
                           duration: 1.5,
                           ease: "linear", // Constant speed rotation
                         }}
-                        className="mr-2 w-5 h-5 border-2 border-gray-300 border-t-blue-500 rounded-full"
+                        className="mr-2 size-5 border-2 border-border border-t-foreground rounded-full"
                       />
                       <span>Processing...</span>
                     </motion.div>
