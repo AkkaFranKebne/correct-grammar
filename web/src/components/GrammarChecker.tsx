@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle, Copy, CheckCircle2, X } from "lucide-react";
-import { motion, AnimatePresence, type Variants } from "framer-motion";
+import { motion, AnimatePresence, MotionConfig, type Variants } from "framer-motion";
 
 /* 
   Framer Motion Animation Guide:
@@ -219,8 +219,11 @@ export default function GrammarChecker() {
     },
   };
 
-  // Main container with staggered children animation
+  // Main container with staggered children animation.
+  // MotionConfig reducedMotion="user": under the system's "reduce motion" setting, framer-motion
+  // skips movement (transform, layout) and keeps only fades. CSS can't reach these: they run in JS.
   return (
+    <MotionConfig reducedMotion="user">
     <motion.div
       className="space-y-4"
       variants={containerVariants}
@@ -500,5 +503,6 @@ export default function GrammarChecker() {
         </motion.div>
       </div>
     </motion.div>
+    </MotionConfig>
   );
 }
