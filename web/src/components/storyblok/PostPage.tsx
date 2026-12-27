@@ -22,7 +22,7 @@ const PostPage: React.FC<PostPageProps> = ({ blok }) => {
             {blok.title}
           </h1>
         </div>
-        <div className="order-1 lg:order-2 relative aspect-[4/3] w-full overflow-hidden rounded-lg shadow-lg">
+        <div className="order-1 lg:order-2 relative aspect-4/3 w-full overflow-hidden rounded-lg shadow-lg">
           {
             <Image
               src={blok?.image?.filename || ""}

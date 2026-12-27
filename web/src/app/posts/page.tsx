@@ -77,7 +77,7 @@ export default async function Posts() {
           >
             <article className="flex flex-col h-full">
               {/* Featured Image */}
-              <div className="relative aspect-[16/9] w-full overflow-hidden">
+              <div className="relative aspect-video w-full overflow-hidden">
                 {story.content.image?.filename ? (
                   <Image
                     src={story.content.image.filename}
@@ -98,7 +98,7 @@ export default async function Posts() {
               </div>
 
               {/* Content */}
-              <div className="flex flex-col flex-grow p-4">
+              <div className="flex flex-col grow p-4">
                 <h2 className="text-xl font-semibold mb-2 group-hover:text-primary transition-colors">
                   {story.content.title}
                 </h2>

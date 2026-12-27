@@ -21,7 +21,7 @@ const RichText: React.FC<RichtextStoryblok> = ({ blok }) => {
         prose-h3:text-xl prose-h3:mt-4 prose-h3:mb-3
         prose-h4:text-lg prose-h4:mt-4 prose-h4:mb-2
         prose-p:text-foreground prose-p:my-4 prose-p:leading-relaxed
-        prose-a:text-primary prose-a:underline hover:prose-a:opacity-80
+        prose-a:text-primary prose-a:underline prose-a:hover:opacity-80
         prose-blockquote:border-l-4 prose-blockquote:border-muted prose-blockquote:text-muted-foreground
         prose-ul:list-disc prose-ul:pl-6
         prose-ol:list-decimal prose-ol:pl-6

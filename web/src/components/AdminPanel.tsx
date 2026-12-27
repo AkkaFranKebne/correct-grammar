@@ -98,7 +98,7 @@ export default function AdminPanel({ initialUsers }: { initialUsers: User[] }) {
             value={newUserEmail}
             onChange={(e) => setNewUserEmail(e.target.value)}
             required
-            className="flex-grow text-base text-gray-900 bg-white border-gray-300 focus:ring-2 focus:ring-blue-500"
+            className="grow text-base text-gray-900 bg-white border-gray-300 focus:ring-2 focus:ring-blue-500"
             aria-describedby="add-user-description"
           />
           <span id="add-user-description" className="sr-only">
