@@ -1,10 +1,9 @@
 import { NextRequest } from "next/server"; // used to handle incoming HTTP requests and send responses in a Next.js API route.
 import { streamText, APICallError, RetryError } from "ai";
 import { openai } from "@ai-sdk/openai";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "../auth/[...nextauth]/authOptions";
+import { getUser } from "@/lib/auth";
 
-// Node runtime: getServerSession with these authOptions (Prisma, bcrypt) can't run on edge.
+// Node runtime: getUser() reads the session with authOptions (Prisma, bcrypt), which can't run on edge.
 
 // Only OpenAI's error code goes to the log, not its whole response body:
 // the body is third-party text and can repeat request values or part of the key.
@@ -19,9 +18,8 @@ function openAiErrorCode(responseBody: string | undefined): string {
 
 export async function POST(req: NextRequest): Promise<Response> {
   // A route handler is a public URL: check the session here, not only on the page.
-  const session = await getServerSession(authOptions);
-  const accessStatus = (session?.user as { accessStatus?: string } | undefined)?.accessStatus;
-  if (!session || accessStatus !== "APPROVED") {
+  const user = await getUser();
+  if (!user || user.accessStatus !== "APPROVED") {
     return new Response("Please sign in again.", { status: 401 });
   }
 

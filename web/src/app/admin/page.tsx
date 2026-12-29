@@ -1,15 +1,10 @@
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "../api/auth/[...nextauth]/authOptions";
-import { redirect } from "next/navigation";
+import { requireAdmin } from "@/lib/auth";
 import AdminPanel from "@/components/AdminPanel";
 import prisma from "../../lib/prisma";
 
 export default async function AdminPage() {
-  const session = await getServerSession(authOptions);
-
-  if (!session || (session?.user as { role?: string })?.role !== "ADMIN") {
-    redirect("/");
-  }
+  // Signed out → sign-in; signed in but not an admin → home (lib/auth.ts).
+  await requireAdmin();
 
   // Only what AdminPanel shows: its props are sent to the browser, and a full
   // row would also send the password hash and any live set-password token.

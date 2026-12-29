@@ -1,6 +1,5 @@
-import { getServerSession } from "next-auth/next";
 import { redirect } from "next/navigation";
-import { authOptions } from "./api/auth/[...nextauth]/authOptions";
+import { getUser } from "@/lib/auth";
 import GrammarChecker from "@/components/GrammarChecker";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -17,17 +16,16 @@ For server components (like pages or layouts in the App Router), use direct data
 */
 
 export default async function Home() {
-  // retrieve the current user's session on the server side.
-  const session = await getServerSession(authOptions);
-
-  // if the session or session user is not available redirects the user to the sign-in page.
-  if (!session || !session.user) {
+  // getUser, not requireUser: this page shows its own message to users who
+  // aren't approved yet, so it only needs to know who is signed in.
+  const user = await getUser();
+  if (!user) {
     redirect("/auth/signin");
   }
 
   // if the user's access status is not "APPROVED" returns a message indicating that access is pending.
 
-  if (session.user.accessStatus !== "APPROVED") {
+  if (user.accessStatus !== "APPROVED") {
     return (
       <div className="container mx-auto p-4">
         <h1 className="text-2xl font-bold mb-4">Access Pending</h1>
@@ -40,13 +38,13 @@ export default async function Home() {
   }
 
   // Queries the database to find the user by their ID and selects the password field
-  const user = await prisma.user.findUnique({
-    where: { id: session.user.id },
+  const row = await prisma.user.findUnique({
+    where: { id: user.id },
     select: { password: true },
   });
 
   // returns a form for the user to set their password if the user's password is not set
-  if (!user?.password) {
+  if (!row?.password) {
     return (
       <div className="container mx-auto p-4">
         <h1 className="text-2xl font-bold mb-4">Set Your Password</h1>

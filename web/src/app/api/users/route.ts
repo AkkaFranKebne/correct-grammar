@@ -1,17 +1,16 @@
 import { NextRequest, NextResponse } from "next/server"; // used to handle incoming HTTP requests and send responses in a Next.js API route.
 import prisma from "@/lib/prisma"; // Prisma client instance from the lib/prisma module. This is used to interact with the database
-import { getServerSession } from "next-auth/next"; // to handle session management
-import { authOptions } from "../auth/[...nextauth]/authOptions";
+import { getUser } from "@/lib/auth";
 import { sendEmail } from "@/lib/email";
 import crypto from "node:crypto";
 import { readEmail, errorName } from "@/lib/input";
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
-  // Retrieve the current session using the provided authentication options
-  const session = await getServerSession(authOptions);
-
-  if (!session || session?.user?.role !== "ADMIN") {
-    // Check if the session is invalid or if the user does not have an ADMIN role, return a 403 Forbidden response if the user is not authorized
+  // Who is calling: signed out gets 401, signed in but not an admin gets 403.
+  const user = await getUser();
+  if (!user) {
+    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  } else if (user.role !== "ADMIN") {
     return NextResponse.json({ message: "Forbidden" }, { status: 403 });
   }
 
@@ -27,7 +26,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const resetToken = crypto.randomBytes(32).toString("hex");
     const resetTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours from now
 
-    const user = await prisma.user.create({
+    const created = await prisma.user.create({
       data: {
         email,
         accessStatus: "APPROVED",
@@ -51,7 +50,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     });
 
     // Only what the admin list shows: the row also holds the live set-password token.
-    return NextResponse.json({ id: user.id, email: user.email, role: user.role });
+    return NextResponse.json({ id: created.id, email: created.email, role: created.role });
   } catch (error) {
     console.error("Error creating user:", errorName(error));
     return NextResponse.json(

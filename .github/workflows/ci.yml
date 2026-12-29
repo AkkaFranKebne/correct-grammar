@@ -55,3 +55,4 @@ jobs:
       - run: npm ci # its postinstall runs prisma generate (no database needed)
       - run: npm run lint
       - run: npm run typecheck
+
