@@ -2,18 +2,17 @@ import { type NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { sendEmail } from "@/lib/email"; // to send emails.
 import crypto from "node:crypto"; // to generate random tokens.
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "../auth/[...nextauth]/authOptions";
+import { getUser } from "@/lib/auth";
 import { errorName } from "@/lib/input";
 
 export async function GET(req: NextRequest): Promise<NextResponse> {
   // Only a signed-in admin may approve. The link in the admin email is a public
   // URL: anyone with a user id could open it, and mail apps prefetch links.
   // A signed-out admin is sent to sign in, then clicks the email link again.
-  const session = await getServerSession(authOptions);
-  if (!session) {
+  const user = await getUser();
+  if (!user) {
     return NextResponse.redirect(new URL("/auth/signin", req.url));
-  } else if (session.user.role !== "ADMIN") {
+  } else if (user.role !== "ADMIN") {
     // Check if the user does not have an ADMIN role, return a 403 Forbidden response if the user is not authorized
     return NextResponse.json({ message: "Forbidden" }, { status: 403 });
   }

@@ -21,3 +21,20 @@ test("the sign-in page has labelled fields", async ({ page }) => {
   await expect(page.getByLabel("Email")).toBeVisible();
   await expect(page.getByLabel("Password")).toBeVisible();
 });
+
+// Route handlers answer code, not people: 401 instead of a redirect.
+test("the route handlers answer 401 to a signed-out caller", async ({ request }) => {
+  const check = await request.post("/api/check-grammar", { data: { prompt: "Hello" } });
+  expect(check.status()).toBe(401);
+  const invite = await request.post("/api/users", { data: { email: "someone@example.com" } });
+  expect(invite.status()).toBe(401);
+  const remove = await request.delete("/api/users/some-id");
+  expect(remove.status()).toBe(401);
+});
+
+// The exception: the approval link is opened from an email by a person.
+test("the approval link sends a signed-out visitor to sign-in", async ({ request }) => {
+  const res = await request.get("/api/approve-access?userId=some-id", { maxRedirects: 0 });
+  expect(res.status()).toBe(307);
+  expect(res.headers()["location"]).toMatch(/\/auth\/signin$/);
+});

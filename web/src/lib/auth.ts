@@ -6,7 +6,11 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/authOptions";
 /*
   The one session check for every entry point (AGENTS.md, Next.js rules).
   - Pages and Server Actions: requireUser() / requireAdmin(). They redirect.
-  - Route handlers: getUser(), then answer 401 themselves, since their caller is code.
+  - Route handlers: getUser(), then answer 401 (signed out) or 403 (wrong role)
+    themselves, since their caller is code.
+  - A page that shows its own screen to signed-out or pending users (the home
+    page shows "Access Pending"): getUser(). requireUser() would send a pending
+    user to "/" again and again.
   proxy.ts (phase 6) only redirects early; every entry point still checks here.
 */
 
