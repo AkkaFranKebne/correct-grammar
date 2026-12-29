@@ -55,3 +55,31 @@ jobs:
       - run: npm ci # its postinstall runs prisma generate (no database needed)
       - run: npm run lint
       - run: npm run typecheck
+
+  # End-to-end tests in a real browser, against the dev server (no build: see the note at the top).
+  # The tests so far need no database: a signed-out visit never queries it.
+  e2e:
+    defaults:
+      run:
+        working-directory: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Test-only values, not secrets: next-auth needs a secret to sign session cookies,
+      # and Prisma needs a URL to start (nothing connects to it in these tests).
+      NEXTAUTH_SECRET: ci-e2e-only-not-a-real-secret
+      NEXTAUTH_URL: http://localhost:3000
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      DATABASE_URL_UNPOOLED: postgresql://ci:ci@localhost:5432/ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          cache-dependency-path: web/package-lock.json
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

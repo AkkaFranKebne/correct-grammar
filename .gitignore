@@ -48,3 +48,8 @@ __pycache__/
 
 # Written by next dev (upgrade reminders block); our agent rules are the root AGENTS.md
 /web/AGENTS.md
+
+# Playwright
+web/test-results/
+web/playwright-report/
+web/blob-report/
