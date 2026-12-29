@@ -18,7 +18,8 @@ export default defineConfig({
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
     command: "npm run dev",
-    url: "http://localhost:3000/auth/signin",
+    // next-auth's own route: it answers without Storyblok, which CI has no token for (until phase 7)
+    url: "http://localhost:3000/api/auth/csrf",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000, // the first dev compile is slow
   },

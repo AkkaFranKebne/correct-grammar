@@ -14,6 +14,9 @@ test("the admin page sends a signed-out visitor to sign-in", async ({ page }) =>
 });
 
 test("the sign-in page has labelled fields", async ({ page }) => {
+  // The sign-in page reads its text from Storyblok, and CI has no token for it.
+  // Runs locally; in CI from phase 7, when Storyblok goes.
+  test.skip(!!process.env.CI, "needs Storyblok until phase 7");
   await page.goto("/auth/signin");
   await expect(page.getByLabel("Email")).toBeVisible();
   await expect(page.getByLabel("Password")).toBeVisible();
