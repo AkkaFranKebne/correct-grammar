@@ -40,7 +40,7 @@ App commands run in `web/`, after `nvm use` at the repo root (Node version: `.nv
   - CI runs `scripts/check_pr_body.py` on every PR (`pr-check.yml`); run it yourself before opening.
   - In Claude Code: `/create-pr` does all of this.
 - In docs, PRs and commits, the project's purpose is "learning purposes". Name no other project, company or event.
-- Run lint, typecheck and the end-to-end tests before pushing. CI runs them too (`ci.yml`, jobs `web` and `e2e`).
+- Run lint, typecheck and the end-to-end tests before pushing. CI runs them too: `ci.yml` (lint, typecheck, secrets) on every change, `e2e.yml` on every change except Markdown-only ones.
 - Every phase 4+ feature gets a Playwright test in `web/e2e/` (design doc, milestones).
 - CI doesn't run `next build` yet: the build fetches Storyblok posts, which needs a token CI doesn't have. Vercel's preview deploy covers the build until Storyblok is removed (phase 7); then `ci.yml` gets a build job.
 
