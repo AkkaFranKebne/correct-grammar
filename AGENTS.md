@@ -51,6 +51,16 @@ App commands run in `web/`, after `nvm use` at the repo root (Node version: `.nv
   - changing data from our own UI (forms, buttons): a **Server Action**;
   - reading data: a **Server Component**;
   - streaming responses (`/api/check`), webhooks, and anything called from outside the app: a **route handler**.
+- **Shared server logic lives in `web/src/lib/`**, marked `import "server-only"`, e.g. `getUserChecks(userId, filters)`. Pages, Server Actions and route handlers all call these functions.
+  - A Server Component never `fetch`es our own route handler: that's an extra round trip to the same server. Call the function.
+- **One session helper for every entry point.** The first phase 4 page adds it to `web/src/lib/` (today each file calls `getServerSession` itself). Call it first in:
+  - every page that shows private data: redirect to `/sign-in`;
+  - every Server Action: refuse;
+  - every route handler: answer 401.
+- **A Server Action that changes what's on screen ends with `revalidatePath`** (or `updateTag` for tagged cached data). Without it, the page keeps showing the old data.
+- **Client components render on the server too** (for the first HTML), so no `window`, `document` or `localStorage` during render: use them in `useEffect` or event handlers.
+- **Cookies are `httpOnly`** unless client JavaScript has to read them (the session always is).
+- **`proxy.ts` protects by default:** it guards every route except a short public list, not only a list of private ones, so a new route starts out protected.
 
 ## Security: never
 - Never put a secret in a `NEXT_PUBLIC_` variable: those are sent to every browser.
