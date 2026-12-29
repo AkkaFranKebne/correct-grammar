@@ -34,7 +34,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     const resetTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours from now
 
     // Use the prisma client to update a user record in the database.
-    const user = await prisma.user.update({
+    const approved = await prisma.user.update({
       where: { id: userId },
       data: {
         accessStatus: "APPROVED",
@@ -48,7 +48,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 
     // Send an email to the user notifying them that their access has been approved.
     await sendEmail({
-      to: user.email,
+      to: approved.email,
       subject: "Access to Correct Grammar app approved - Set Your Password",
       text: `Your access to the Correct Grammar app has been approved. Please set your password by visiting: ${setPasswordUrl}`,
       html: `

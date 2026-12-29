@@ -26,7 +26,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const resetToken = crypto.randomBytes(32).toString("hex");
     const resetTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours from now
 
-    const user = await prisma.user.create({
+    const created = await prisma.user.create({
       data: {
         email,
         accessStatus: "APPROVED",
@@ -50,7 +50,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     });
 
     // Only what the admin list shows: the row also holds the live set-password token.
-    return NextResponse.json({ id: user.id, email: user.email, role: user.role });
+    return NextResponse.json({ id: created.id, email: created.email, role: created.role });
   } catch (error) {
     console.error("Error creating user:", errorName(error));
     return NextResponse.json(

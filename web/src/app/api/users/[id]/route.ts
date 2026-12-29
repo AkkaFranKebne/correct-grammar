@@ -22,13 +22,13 @@ export async function DELETE(
 
   try {
     // Delete the user from the database with the provided ID
-    const user = await prisma.user.delete({
+    const deleted = await prisma.user.delete({
       where: { id },
     });
 
     // Send an email to the deleted user notifying them of their revoked access
     await sendEmail({
-      to: user.email,
+      to: deleted.email,
       subject: "Access Revoked",
       text: "Your access to the Correct Grammar app has been revoked.",
       html: "<p>Your access to the Correct Grammar app has been revoked.</p>",
