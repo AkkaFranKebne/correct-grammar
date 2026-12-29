@@ -7,7 +7,7 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/authOptions";
   The one session check for every entry point (AGENTS.md, Next.js rules).
   - Pages and Server Actions: requireUser() / requireAdmin(). They redirect.
   - Route handlers: getUser(), then answer 401 themselves, since their caller is code.
-  It's the lock on each flat; proxy.ts (phase 6) is only the front door.
+  proxy.ts (phase 6) only redirects early; every entry point still checks here.
 */
 
 export type SessionUser = {
