@@ -60,7 +60,11 @@ export default async function HistoryPage({
             <label htmlFor="history-search" className="sr-only">
               Search your checks
             </label>
-            <SearchInput id="history-search" query={filters.query ?? ""} />
+            <SearchInput
+              id="history-search"
+              query={filters.query ?? ""}
+              filters={historyHref({ language: filters.language, query: filters.query })}
+            />
             <Button type="submit" variant="outline" className="h-11">
               Search
             </Button>

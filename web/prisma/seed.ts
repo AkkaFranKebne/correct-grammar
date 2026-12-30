@@ -27,8 +27,28 @@ import { existsSync } from "node:fs";
 if (existsSync(".env")) process.loadEnvFile(".env");
 const prisma = new PrismaClient();
 
+/**
+ * Refuses settings that would harm real accounts, before anything is written.
+ */
+function checkSettings() {
+  // The test user's upsert resets the account's password and makes it a USER,
+  // so it must never be pointed at the admin.
+  const e2eEmail = process.env.E2E_EMAIL?.trim().toLowerCase();
+  if (e2eEmail && e2eEmail === process.env.ADMIN_EMAIL?.trim().toLowerCase()) {
+    throw new Error("E2E_EMAIL must not be ADMIN_EMAIL: the test user would replace the admin.");
+  }
+  // The CI values are public (.github/workflows/e2e.yml). Outside CI they'd put
+  // accounts with known passwords into Neon dev, and so into every preview.
+  const ciPasswords = ["ci-e2e-only-not-a-real-password", "ci-admin-only-not-a-real-password"];
+  const passwords = [process.env.E2E_PASSWORD, process.env.ADMIN_PASSWORD];
+  if (!process.env.CI && passwords.some((value) => ciPasswords.includes(value ?? ""))) {
+    throw new Error("E2E_PASSWORD and ADMIN_PASSWORD must not be the CI values outside CI: choose your own.");
+  }
+}
+
 async function main() {
   try {
+    checkSettings();
     // Lower-case like every stored email: sign-in looks emails up exactly.
     const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
     const adminPassword = process.env.ADMIN_PASSWORD;
@@ -211,17 +231,6 @@ async function seedTestUser() {
   if (!email || !password) {
     console.log("Test user: skipped (E2E_EMAIL and E2E_PASSWORD not set).");
     return;
-  }
-  // The upsert below resets the account's password and makes it a USER, so
-  // it must never be pointed at a real account, the admin's above all.
-  if (email === process.env.ADMIN_EMAIL?.trim().toLowerCase()) {
-    throw new Error("E2E_EMAIL must not be ADMIN_EMAIL: the test user would replace the admin.");
-  }
-  // The CI values are public (.github/workflows/e2e.yml). Outside CI they'd put
-  // accounts with known passwords into Neon dev, and so into every preview.
-  const ciPasswords = ["ci-e2e-only-not-a-real-password", "ci-admin-only-not-a-real-password"];
-  if (!process.env.CI && [password, process.env.ADMIN_PASSWORD].some((value) => ciPasswords.includes(value ?? ""))) {
-    throw new Error("E2E_PASSWORD and ADMIN_PASSWORD must not be the CI values outside CI: choose your own.");
   }
 
   // Created or updated, so a changed E2E_PASSWORD works after a re-run.

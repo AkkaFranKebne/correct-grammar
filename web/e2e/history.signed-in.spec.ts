@@ -82,7 +82,7 @@ test("no match offers Clear filters, which also empties the search box", async (
   await page.getByRole("link", { name: "Clear filters" }).click();
   await expect(page).toHaveURL(/\/history$/);
   await expect(page.getByText("25 checks", { exact: true })).toBeVisible();
-  await expect(searchBox(page)).toHaveValue(""); // the input's key changes with ?q
+  await expect(searchBox(page)).toHaveValue(""); // SearchInput follows the URL's filters
 });
 
 test("pressing Enter keeps focus in the search box", async ({ page }) => {
@@ -92,6 +92,14 @@ test("pressing Enter keeps focus in the search box", async ({ page }) => {
   await expect(page.getByText("20 checks found")).toBeVisible();
   await expect(searchBox(page)).toBeFocused(); // the same input, not a new one
   await expect(searchBox(page)).toHaveValue("roses");
+});
+
+test("words typed but not sent go when the filters change", async ({ page }) => {
+  await page.goto("/history?lang=pl");
+  await searchBox(page).fill("unsent");
+  await page.getByRole("navigation", { name: "Filter by language" }).getByRole("link", { name: "All" }).click();
+  await expect(page.getByText("25 checks", { exact: true })).toBeVisible();
+  await expect(searchBox(page)).toHaveValue("");
 });
 
 test("% and _ are searched as plain characters, not wildcards", async ({ page }) => {
