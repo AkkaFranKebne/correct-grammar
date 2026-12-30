@@ -62,6 +62,9 @@ App commands run in `web/`, after `nvm use` at the repo root (Node version: `.nv
   - every Server Action: refuse;
   - every route handler: answer 401.
 - **A Server Action that changes what's on screen ends with `revalidatePath`** (or `updateTag` for tagged cached data). Without it, the page keeps showing the old data.
+- **Move between our own pages with Next.js, not plain HTML:** `<Link>` from `next/link`, not `<a href="/…">`; `<Form>` from `next/form` for GET forms (search, filters), not `<form action="/…">`; `router.push` in event handlers, not `window.location`.
+  - The plain versions reload the whole page: every layout (header, nav, client state) is thrown away and rebuilt, and `loading.tsx` doesn't show.
+  - Plain `<a>` stays right for in-page jumps (`href="#main"`) and other sites. A `<form>` with a Server Action is already handled by React.
 - **Client components render on the server too** (for the first HTML), so no `window`, `document` or `localStorage` during render: use them in `useEffect` or event handlers.
 - **Cookies are `httpOnly`** unless client JavaScript has to read them (the session always is).
 - **`proxy.ts` protects by default:** it guards every route except a short public list, not only a list of private ones, so a new route starts out protected.

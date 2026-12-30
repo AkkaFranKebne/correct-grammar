@@ -52,4 +52,6 @@ __pycache__/
 # Playwright
 web/test-results/
 web/playwright-report/
+# The signed-in tests' saved session cookie (e2e/auth.setup.ts): never commit it.
+web/e2e/.auth/
 web/blob-report/

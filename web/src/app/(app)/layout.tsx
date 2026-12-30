@@ -2,6 +2,8 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { NavLinks, type NavItem } from "@/components/shell/NavLinks";
 import { AccountMenu } from "@/components/shell/AccountMenu";
+import { TimeZoneSync } from "@/components/shell/TimeZoneSync";
+import { getTimeZone } from "@/lib/timezone";
 
 /*
   The signed-in app shell (design inventory: AppHeader · TabBar, Account menu).
@@ -16,10 +18,12 @@ import { AccountMenu } from "@/components/shell/AccountMenu";
 */
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
+  const timeZone = await getTimeZone();
 
-  // Only pages that exist. History, Insights and Settings join as they're built.
+  // Only pages that exist. Insights and Settings join as they're built.
   const items: NavItem[] = [
     { href: "/", label: "Check", icon: "check" },
+    { href: "/history", label: "History", icon: "history" },
     ...(user.role === "ADMIN" ? [{ href: "/admin", label: "Admin", icon: "admin" } as const] : []),
   ];
 
@@ -55,6 +59,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         {children}
       </main>
       <NavLinks items={items} variant="tabs" />
+      <TimeZoneSync current={timeZone} />
     </>
   );
 }

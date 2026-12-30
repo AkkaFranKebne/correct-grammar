@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcrypt";
 import crypto from "node:crypto";
+import { existsSync } from "node:fs";
 
 /*
   Fills a database with what it needs to be used. Two parts:
@@ -10,15 +11,20 @@ import crypto from "node:crypto";
      before phase 5 saves real checks. Marked promptVersion "seed"; a re-run
      replaces them and never touches a real check.
 
-  Runs only on your machine, against Neon dev: npx prisma db seed
-  (prisma migrate reset also runs it). Never against production (Neon main):
-  the build doesn't run it, and no local env file points at main (AGENTS.md).
-  Previews copy dev's data, so they get the samples too.
+  3. The test user, for the signed-in Playwright tests: only when E2E_EMAIL
+     and E2E_PASSWORD are set. An approved USER (not an admin) with its own
+     25 sample checks, so the tests own their data: more than one History
+     page, four languages, one shared check.
+  Runs on your machine against Neon dev (npx prisma db seed; prisma migrate
+  reset also runs it), and in CI against the e2e workflow's throwaway Postgres.
+  Never against production (Neon main): the build doesn't run it, and no
+  local env file points at main (AGENTS.md). Previews copy dev's data, so
+  they get the samples and the test user too.
 */
 
 // Next.js and the Prisma CLI load .env themselves; this plain script has to.
-// Strict on purpose: the seed only runs locally.
-process.loadEnvFile(".env");
+// Locally from web/.env. In CI there is no file: the workflow sets the variables.
+if (existsSync(".env")) process.loadEnvFile(".env");
 const prisma = new PrismaClient();
 
 async function main() {
@@ -69,22 +75,27 @@ async function main() {
       console.log("Admin user created:", adminUser.id);
     }
 
-    await seedChecks(adminEmail);
+    const admin = await prisma.user.findUniqueOrThrow({ where: { email: adminEmail }, select: { id: true } });
+    await seedChecks(admin.id, sampleChecks);
+
+    await seedTestUser();
 
     console.log("Seeding completed successfully.");
   } catch (error) {
     console.error("Error seeding database:", error);
+    process.exitCode = 1; // a failed seed must fail the command (and the CI step)
   } finally {
     await prisma.$disconnect();
   }
 }
 
-// Part 2: sample History for the admin (development and testing only, see the top).
+// Parts 2 and 3: sample History (development and testing only, see the top).
 const SEED = "seed";
 
 type SeedCheck = {
   language: string;
   daysAgo: number;
+  shared?: boolean;
   inputText: string;
   correctedText: string;
   corrections: { kind: string; original: string; fixed: string; reason: string }[];
@@ -146,18 +157,18 @@ function inputHash(text: string, language: string, promptVersion: string): strin
   return crypto.createHash("sha256").update(`${normalised}\n${language}\n${promptVersion}`).digest("hex");
 }
 
-async function seedChecks(adminEmail: string) {
-  const admin = await prisma.user.findUniqueOrThrow({ where: { email: adminEmail }, select: { id: true } });
-
+/** Replaces this user's sample checks with `samples`. Real checks stay. */
+async function seedChecks(userId: string, samples: SeedCheck[]) {
   // Corrections go too: they cascade with their check. Both markers must match:
   // a real check has a real model name and a prompt version like "check.v1".
-  const removed = await prisma.check.deleteMany({ where: { userId: admin.id, model: SEED, promptVersion: SEED } });
+  const removed = await prisma.check.deleteMany({ where: { userId, model: SEED, promptVersion: SEED } });
 
-  for (const sample of sampleChecks) {
+  for (const sample of samples) {
     await prisma.check.create({
       data: {
-        userId: admin.id,
+        userId,
         language: sample.language,
+        shared: sample.shared ?? false,
         inputText: sample.inputText,
         correctedText: sample.correctedText,
         model: SEED,
@@ -173,7 +184,50 @@ async function seedChecks(adminEmail: string) {
       },
     });
   }
-  console.log(`Sample checks: ${removed.count} removed, ${sampleChecks.length} created.`);
+  console.log(`Sample checks: ${removed.count} removed, ${samples.length} created.`);
+}
+
+/*
+  The test user's History (part 3): the five samples, the first one shared,
+  plus 20 short notes from 10 to 29 days ago. 25 checks: page 1 shows 20,
+  page 2 the other 5. The tests search for "report" (1 check) and "roses" (20).
+*/
+const testUserChecks: SeedCheck[] = [
+  ...sampleChecks.map((sample, index) => ({ ...sample, shared: index === 0 })),
+  ...Array.from({ length: 20 }, (_, index): SeedCheck => ({
+    language: "en-GB",
+    daysAgo: 10 + index,
+    inputText: `Garden note ${index + 1}: the roses needs water.`,
+    correctedText: `Garden note ${index + 1}: the roses need water.`,
+    corrections: [
+      { kind: "grammar", original: "needs", fixed: "need", reason: "\"Roses\" is plural, so the verb is \"need\"." },
+    ],
+  })),
+];
+
+async function seedTestUser() {
+  const email = process.env.E2E_EMAIL?.trim().toLowerCase();
+  const password = process.env.E2E_PASSWORD;
+  if (!email || !password) {
+    console.log("Test user: skipped (E2E_EMAIL and E2E_PASSWORD not set).");
+    return;
+  }
+
+  // Created or updated, so a changed E2E_PASSWORD works after a re-run.
+  const data = {
+    name: "Test User",
+    role: "USER" as const, // not an admin: the tests also check there's no Admin tab
+    accessStatus: "APPROVED" as const,
+    password: await bcrypt.hash(password, 10),
+  };
+  const user = await prisma.user.upsert({
+    where: { email },
+    create: { email, ...data },
+    update: data,
+    select: { id: true },
+  });
+  console.log("Test user ready:", user.id);
+  await seedChecks(user.id, testUserChecks);
 }
 
 main().catch((error) => {
