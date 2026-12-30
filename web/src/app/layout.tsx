@@ -20,48 +20,19 @@ const sourceSerif = Source_Serif_4({
   subsets: ["latin", "latin-ext"], // the user's own text: Polish, Czech, Turkish… letters too
 });
 
-// Automatic Metadata Handling: Next.js automatically handles the metadata you export from your layout or page files. You don't need to manually implement it anywhere else in your code.
+/*
+  The defaults for every page. A page sets only its own part of the title
+  (History → "History | Correct Grammar"). Link previews (Open Graph images)
+  come per public page later: the landing, Most common mistakes and shared
+  checks (design doc). The tab icon is app/favicon.ico, which Next.js finds
+  by its file name and links by itself.
+*/
 export const metadata: Metadata = {
   title: {
     default: "Correct Grammar",
     template: "%s | Correct Grammar",
   },
   description: "Improve your writing with our AI-powered grammar checker",
-  keywords: ["grammar", "spelling", "writing", "AI", "language"],
-  authors: [{ name: "Your Name" }],
-  creator: "Your Company Name",
-  publisher: "Your Company Name",
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "https://your-domain.com",
-    siteName: "Grammar Checker",
-    title: "Grammar Checker - Improve Your Writing",
-    description:
-      "Enhance your writing with our AI-powered grammar and spelling checker",
-    images: [
-      {
-        url: "https://your-domain.com/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Grammar Checker OG Image",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Grammar Checker - Improve Your Writing",
-    description:
-      "Enhance your writing with our AI-powered grammar and spelling checker",
-    images: ["https://your-domain.com/twitter-image.jpg"],
-    creator: "@YourTwitterHandle",
-  },
-  icons: {
-    icon: "/favicon.ico",
-    shortcut: "/favicon-16x16.png",
-    apple: "/apple-touch-icon.png",
-  },
-  manifest: "/site.webmanifest",
 };
 
 // component is wrapped in Readonly to make it immutable
