@@ -62,6 +62,10 @@ const SignInPanel: React.FC<SignInPanelProps> = ({ title }) => {
         <Button variant="secondary" onClick={() => setShowAccessRequest(true)}>
           Request Access
         </Button>
+        <p className="mt-3 text-sm text-muted-foreground">
+          Requested access? An admin reviews each request. Once approved,
+          you&apos;ll get an email with a link to set your password.
+        </p>
       </div>
     </div>
   );
