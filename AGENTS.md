@@ -28,6 +28,7 @@ App commands run in `web/`, after `nvm use` at the repo root (Node version: `.nv
 | Dev server on http://localhost:3000 | `cd web && npm run dev` |
 | Lint | `cd web && npm run lint` |
 | Type check | `cd web && npm run typecheck` |
+| Unit tests (Vitest; `web/src/**/*.test.ts`) | `cd web && npm test` |
 | End-to-end tests (Playwright; starts the dev server itself) | `cd web && npm run test:e2e` |
 | Production build (needs the Storyblok token in `web/.env.local` until phase 7) | `cd web && npm run build` |
 | Check a PR description (repo root) | `python3 scripts/check_pr_body.py <file>` |
@@ -40,8 +41,9 @@ App commands run in `web/`, after `nvm use` at the repo root (Node version: `.nv
   - CI runs `scripts/check_pr_body.py` on every PR (`pr-check.yml`); run it yourself before opening.
   - In Claude Code: `/create-pr` does all of this.
 - In docs, PRs and commits, the project's purpose is "learning purposes". Name no other project, company or event.
-- Run lint, typecheck and the end-to-end tests before pushing. CI runs them too: `ci.yml` (lint, typecheck, secrets) on every change, `e2e.yml` on every change except Markdown-only ones.
+- Run lint, typecheck, the unit tests and the end-to-end tests before pushing. CI runs them too: `ci.yml` (lint, typecheck, unit tests, secrets) on every change, `e2e.yml` on every change except Markdown-only ones.
 - Every phase 4+ feature gets a Playwright test in `web/e2e/` (design doc, milestones).
+- Plain functions in `web/src/lib/` get Vitest unit tests next to them (`dates.ts` → `dates.test.ts`), edge cases first. Pages and Server Components are tested with Playwright: unit tests can't render async Server Components.
 - CI doesn't run `next build` yet: the build fetches Storyblok posts, which needs a token CI doesn't have. Vercel's preview deploy covers the build until Storyblok is removed (phase 7); then `ci.yml` gets a build job.
 
 ## Next.js rules
