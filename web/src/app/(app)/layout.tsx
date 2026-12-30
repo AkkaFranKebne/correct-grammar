@@ -24,15 +24,22 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   ];
 
   // Only what the account button shows goes to the browser (AGENTS.md): no id, role or status.
-  const account = { name: user.name ?? user.email, email: user.email };
+  const account = { name: user.name?.trim() || user.email, email: user.email };
 
   return (
     <>
+      {/* The first stop for keyboard users: past the logo, the nav and the account button */}
+      <a
+        href="#main"
+        className="sr-only z-20 rounded-[10px] bg-card px-4 py-3 text-[15px] font-medium text-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      >
+        Skip to content
+      </a>
       <header className="border-b border-border">
         <div className="mx-auto flex min-h-15 max-w-[1200px] items-center gap-3 px-4 md:min-h-20 md:px-6">
           <Link
             href="/"
-            className="inline-flex min-h-11 min-w-11 items-center font-serif text-[26px] font-semibold text-foreground md:mr-3 md:text-[30px]"
+            className="inline-flex min-h-11 min-w-11 items-center rounded-[10px] font-serif text-[26px] font-semibold text-foreground md:mr-3 md:text-[30px] outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             cg<span className="text-primary">.</span>
             <span className="sr-only">, Correct Grammar: check your text</span>

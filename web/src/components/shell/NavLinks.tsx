@@ -40,7 +40,7 @@ export function NavLinks({ items, variant }: { items: NavItem[]; variant: "pills
               href={item.href}
               aria-current={current ? "page" : undefined}
               className={cn(
-                "inline-flex h-11 items-center rounded-[10px] px-[18px] text-[15px]",
+                "inline-flex h-11 items-center rounded-[10px] px-[18px] text-[15px] outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
                 current ? "bg-primary font-medium text-primary-foreground" : "text-nav-fg hover:bg-accent"
               )}
             >
@@ -66,7 +66,7 @@ export function NavLinks({ items, variant }: { items: NavItem[]; variant: "pills
             href={item.href}
             aria-current={current ? "page" : undefined}
             className={cn(
-              "flex min-h-14 flex-1 flex-col items-center justify-center gap-[3px] rounded-[10px] text-xs",
+              "flex min-h-14 flex-1 flex-col items-center justify-center gap-[3px] rounded-[10px] text-xs outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
               current ? "bg-accent font-semibold text-primary" : "text-nav-fg"
             )}
           >

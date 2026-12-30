@@ -29,7 +29,8 @@ export function AccountMenu({ name, email }: { name: string; email: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        // Desktop: avatar and visible name, plus ", account menu" for screen readers.
+        // Desktop: avatar and visible name (cut at 16 characters; the full name is in
+        // the menu), plus ", account": Radix already adds "menu pop-up button".
         // Phones: the avatar only, so "Account: name" is read instead.
         className="inline-flex size-11 items-center justify-center rounded-[10px] text-[15px] font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none md:h-12 md:w-auto md:gap-2.5 md:border md:border-border md:bg-card md:pr-4 md:pl-1.5"
       >
@@ -39,9 +40,9 @@ export function AccountMenu({ name, email }: { name: string; email: string }) {
         >
           {initials(name)}
         </span>
-        <span className="hidden md:inline">{name}</span>
+        <span className="hidden max-w-[16ch] truncate md:inline">{name}</span>
         <span className="sr-only md:hidden">Account: {name}</span>
-        <span className="sr-only hidden md:inline">, account menu</span>
+        <span className="sr-only hidden md:inline">, account</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuLabel className="font-normal">
