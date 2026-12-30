@@ -41,6 +41,9 @@ CREATE INDEX "Check_userId_inputHash_idx" ON "Check"("userId", "inputHash");
 CREATE INDEX "Check_createdAt_idx" ON "Check"("createdAt");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "Check_id_userId_key" ON "Check"("id", "userId");
+
+-- CreateIndex
 CREATE INDEX "Correction_checkId_position_idx" ON "Correction"("checkId", "position");
 
 -- CreateIndex
@@ -50,5 +53,5 @@ CREATE INDEX "Correction_userId_kind_idx" ON "Correction"("userId", "kind");
 ALTER TABLE "Check" ADD CONSTRAINT "Check_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Correction" ADD CONSTRAINT "Correction_checkId_fkey" FOREIGN KEY ("checkId") REFERENCES "Check"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "Correction" ADD CONSTRAINT "Correction_checkId_userId_fkey" FOREIGN KEY ("checkId", "userId") REFERENCES "Check"("id", "userId") ON DELETE CASCADE ON UPDATE CASCADE;
 

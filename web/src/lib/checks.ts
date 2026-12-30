@@ -13,6 +13,8 @@ import prisma from "@/lib/prisma";
 
 /** How many checks one History page shows. */
 export const PAGE_SIZE = 20;
+/** Past this, a page number from the URL means page 1 (keeps skip a safe number). */
+const MAX_PAGE = 10_000;
 
 export type CheckFilters = {
   /** A language code from the URL (?lang=sv), or undefined for all languages. */
@@ -40,9 +42,9 @@ export async function getUserChecks(
   filters: CheckFilters = {}
 ): Promise<{ checks: CheckSummary[]; hasMore: boolean }> {
   // The page number comes from the URL, so anything that isn't a whole number
-  // from 1 up (?page=0, -2, 2.5, abc → NaN) means page 1.
+  // from 1 to MAX_PAGE (?page=0, -2, 2.5, abc → NaN, 1e300) means page 1.
   const requested = filters.page ?? 1;
-  const page = Number.isInteger(requested) && requested >= 1 ? requested : 1;
+  const page = Number.isSafeInteger(requested) && requested >= 1 && requested <= MAX_PAGE ? requested : 1;
   const rows = await prisma.check.findMany({
     where: { userId, ...(filters.language ? { language: filters.language } : {}) },
     orderBy: { createdAt: "desc" },

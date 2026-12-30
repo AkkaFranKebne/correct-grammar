@@ -149,8 +149,9 @@ function inputHash(text: string, language: string, promptVersion: string): strin
 async function seedChecks(adminEmail: string) {
   const admin = await prisma.user.findUniqueOrThrow({ where: { email: adminEmail }, select: { id: true } });
 
-  // Corrections go too: they cascade with their check.
-  const removed = await prisma.check.deleteMany({ where: { userId: admin.id, promptVersion: SEED } });
+  // Corrections go too: they cascade with their check. Both markers must match:
+  // a real check has a real model name and a prompt version like "check.v1".
+  const removed = await prisma.check.deleteMany({ where: { userId: admin.id, model: SEED, promptVersion: SEED } });
 
   for (const sample of sampleChecks) {
     await prisma.check.create({
@@ -167,7 +168,7 @@ async function seedChecks(adminEmail: string) {
         inputHash: inputHash(sample.inputText, sample.language, SEED),
         createdAt: new Date(Date.now() - sample.daysAgo * 24 * 60 * 60 * 1000),
         corrections: {
-          create: sample.corrections.map((c, position) => ({ ...c, position, userId: admin.id })),
+          create: sample.corrections.map((c, position) => ({ ...c, position })), // userId comes from the check
         },
       },
     });
