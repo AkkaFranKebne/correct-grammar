@@ -1,0 +1,6 @@
+{
+  // Use the TypeScript pinned in web/package.json, the same one CI runs,
+  // instead of the editor's built-in copy (Prisma's types can infer differently).
+  "typescript.tsdk": "web/node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true
+}
