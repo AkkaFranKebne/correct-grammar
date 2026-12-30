@@ -11,7 +11,8 @@ export default defineConfig({
       // The same @/ paths as tsconfig.json.
       "@": fileURLToPath(new URL("./src", import.meta.url)),
       // "server-only" throws when imported outside Next.js's server build.
-      // In tests we are the server, so it becomes an empty module.
+      // In tests we are the server, so it becomes an empty module. The check it
+      // does (no server code in a client file) stays with next build.
       "server-only": fileURLToPath(new URL("./test/server-only.ts", import.meta.url)),
     },
   },
