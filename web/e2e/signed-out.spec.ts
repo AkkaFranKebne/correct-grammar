@@ -20,6 +20,8 @@ test("the sign-in page has labelled fields", async ({ page }) => {
   await page.goto("/auth/signin");
   await expect(page.getByLabel("Email")).toBeVisible();
   await expect(page.getByLabel("Password")).toBeVisible();
+  // For someone who requested access and is waiting: the same line for everyone.
+  await expect(page.getByText("Requested access? An admin reviews each request.")).toBeVisible();
 });
 
 // Route handlers answer code, not people: 401 instead of a redirect.

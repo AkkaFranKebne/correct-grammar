@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/lib/auth";
 import AdminPanel from "@/components/AdminPanel";
-import prisma from "../../lib/prisma";
+import prisma from "@/lib/prisma";
 
 export default async function AdminPage() {
   // Signed out → sign-in; signed in but not an admin → home (lib/auth.ts).

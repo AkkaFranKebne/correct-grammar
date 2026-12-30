@@ -45,6 +45,12 @@ export const authOptions: NextAuthOptions = {
         if (!isPasswordValid) {
           return null;
         }
+        // Only approved users get a session, so every signed-in user is approved
+        // and no page needs a "pending" state. The same answer as a wrong
+        // password: sign-in never says what state an account is in.
+        if (user.accessStatus !== "APPROVED") {
+          return null;
+        }
         return {
           id: user.id,
           email: user.email,

@@ -8,9 +8,9 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/authOptions";
   - Pages and Server Actions: requireUser() / requireAdmin(). They redirect.
   - Route handlers: getUser(), then answer 401 (signed out) or 403 (wrong role)
     themselves, since their caller is code.
-  - A page that shows its own screen to signed-out or pending users (the home
-    page shows "Access Pending"): getUser(). requireUser() would send a pending
-    user to "/" again and again.
+  Sign-in only gives a session to approved users (authOptions), so a signed-in
+  user is an approved one. requireUser() still checks accessStatus, as a
+  backstop (see the note there).
   proxy.ts (phase 6) only redirects early; every entry point still checks here.
 */
 
@@ -36,7 +36,10 @@ export async function requireUser(): Promise<SessionUser> {
   if (!user) {
     redirect("/auth/signin"); // signed out
   } else if (user.accessStatus !== "APPROVED") {
-    redirect("/"); // the home page explains that access is pending
+    // A backstop: sign-in only issues cookies to approved users, so this can't
+    // happen today. It does NOT catch a revoked user: their cookie still says
+    // APPROVED until it expires (phase 6 reads the status live, see the doc).
+    redirect("/auth/signin");
   }
   // Trusts the cookie: role and accessStatus are as they were at sign-in, until it expires.
   return user;
