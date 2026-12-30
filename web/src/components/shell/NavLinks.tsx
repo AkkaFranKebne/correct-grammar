@@ -55,7 +55,7 @@ export function NavLinks({ items, variant }: { items: NavItem[]; variant: "pills
   return (
     <nav
       aria-label="App"
-      className="fixed inset-x-0 bottom-0 z-10 flex border-t border-border bg-card px-1 pt-1 pb-[18px] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-10 flex gap-1 border-t border-border bg-card px-1 pt-1 pb-[18px] md:hidden"
     >
       {items.map((item) => {
         const current = isCurrent(pathname, item.href);

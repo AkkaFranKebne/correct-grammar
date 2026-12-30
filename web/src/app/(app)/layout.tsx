@@ -31,7 +31,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {/* The first stop for keyboard users: past the logo, the nav and the account button */}
       <a
         href="#main"
-        className="sr-only z-20 rounded-[10px] bg-card px-4 py-3 text-[15px] font-medium text-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="sr-only z-20 rounded-[10px] outline-hidden bg-card px-4 py-3 text-[15px] font-medium text-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         Skip to content
       </a>
