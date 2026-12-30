@@ -25,6 +25,7 @@ model User {
   updatedAt        DateTime     @updatedAt
   Account          Account[]
   Session          Session[]
+  checks           Check[]
 }
 
 model Account {
@@ -52,6 +53,46 @@ model Session {
   userId       String
   expires      DateTime
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// One grammar check: the text in, the text out, and what it cost.
+// Created in phase 4 (filled by prisma/seed.ts); phase 5 starts saving real ones.
+model Check {
+  id            String       @id @default(cuid())
+  userId        String
+  language      String
+  inputText     String
+  correctedText String
+  model         String
+  promptVersion String
+  inputTokens   Int
+  outputTokens  Int
+  costMicroUsd  Int // millionths of a dollar: an Int, so sums are exact
+  inputHash     String // sha256 of normalised text + language + prompt version
+  shared        Boolean      @default(false)
+  corrections   Correction[]
+  createdAt     DateTime     @default(now())
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt]) // History: this user's checks, newest first
+  @@index([userId, inputHash]) // repeat lookup (phase 5)
+  @@index([createdAt]) // today's app-wide spend (phase 5)
+}
+
+// One change inside a check: History, the share page and Insights read these.
+model Correction {
+  id       String @id @default(cuid())
+  checkId  String
+  userId   String // copied from the check, so every query can filter on it
+  kind     String // grammar | spelling | punctuation | style (checked by zod in phase 5)
+  original String
+  fixed    String
+  reason   String
+  position Int // its place in the check (0, 1, 2…): "Why each change" follows it
+  check    Check  @relation(fields: [checkId], references: [id], onDelete: Cascade)
+
+  @@index([checkId, position]) // one check's corrections, in order; also serves the cascade delete
+  @@index([userId, kind]) // Insights: this user's mistakes by kind
 }
 
 model VerificationToken {
