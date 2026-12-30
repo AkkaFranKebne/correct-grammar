@@ -11,8 +11,8 @@ import {
 } from "@/components/ui/card";
 
 export const metadata: Metadata = {
-  title: "Access Approved | Grammar Checker",
-  description: "Access approval confirmation for Grammar Checker",
+  title: "Access Approved", // the root template adds " | Correct Grammar"
+  description: "Access approval confirmation for Correct Grammar",
 };
 
 export default function AccessApprovedPage() {
