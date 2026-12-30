@@ -85,6 +85,31 @@ test("no match offers Clear filters, which also empties the search box", async (
   await expect(searchBox(page)).toHaveValue(""); // the input's key changes with ?q
 });
 
+test("pressing Enter keeps focus in the search box", async ({ page }) => {
+  await page.goto("/history");
+  await searchBox(page).fill("roses");
+  await searchBox(page).press("Enter");
+  await expect(page.getByText("20 checks found")).toBeVisible();
+  await expect(searchBox(page)).toBeFocused(); // the same input, not a new one
+  await expect(searchBox(page)).toHaveValue("roses");
+});
+
+test("% and _ are searched as plain characters, not wildcards", async ({ page }) => {
+  // No check contains them; as LIKE wildcards they would match every check.
+  for (const query of ["%", "_"]) {
+    await page.goto(`/history?q=${encodeURIComponent(query)}`);
+    await expect(page.getByText("No checks match.")).toBeVisible();
+  }
+});
+
+test("a page past the end says so, without offering to clear filters", async ({ page }) => {
+  await page.goto("/history?page=3");
+  await expect(page.getByText("No more checks.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Clear filters" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Back to the newest" }).click();
+  await expect(rows(page)).toHaveCount(20);
+});
+
 test("odd URL values fall back to no filter", async ({ page }) => {
   await page.goto("/history?page=abc&lang=%3Cscript%3E&q=" + "x".repeat(101));
   await expect(page.getByText("25 checks", { exact: true })).toBeVisible();

@@ -1,4 +1,4 @@
-import { z } from "zod/v4";
+import { z } from "zod4";
 import type { CheckFilters } from "@/lib/checks";
 
 /*
@@ -7,8 +7,9 @@ import type { CheckFilters } from "@/lib/checks";
   Anything odd falls back to "no filter" instead of an error page:
   ?lang=sv&lang=pl (an array), ?lang=<script>, ?page=abc, a 5,000-character ?q.
 
-  zod/v4 is the zod 4 API inside zod 3.25: AI SDK 4 needs zod 3 as its peer.
-  Phase 5's AI SDK 7 upgrade changes the import to "zod".
+  "zod4" is zod 4 installed under a second name (package.json: npm:zod@4.6.7),
+  because AI SDK 4 needs zod 3 for itself. Phase 5's AI SDK upgrade renames
+  it back to "zod" and changes the imports.
 */
 
 // One value, or nothing: Next.js gives an array when a param is repeated.

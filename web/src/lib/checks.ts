@@ -55,8 +55,12 @@ function checksWhere(userId: string, filters: CheckFilters): Prisma.CheckWhereIn
   // Search (?q=report, from the search box): the words anywhere in the corrected
   // or the original text, any case. With no search, no condition: all checks.
   if (filters.query) {
-    // contains sends the words as a parameter (ILIKE '%…%'), never as SQL.
-    const contains = { contains: filters.query, mode: "insensitive" as const };
+    // contains sends the words as a parameter (ILIKE '%…%'), never as SQL. But
+    // inside that parameter, LIKE still reads % and _ as wildcards ("any text",
+    // "any one character"), and Prisma passes them through. A backslash before
+    // each (and before a backslash itself) makes them plain characters.
+    const words = filters.query.replace(/[\\%_]/g, (character) => `\\${character}`);
+    const contains = { contains: words, mode: "insensitive" as const };
     and.push({ OR: [{ correctedText: contains }, { inputText: contains }] });
   }
   return { userId, AND: and };

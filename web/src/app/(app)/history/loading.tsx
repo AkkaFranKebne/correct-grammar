@@ -6,7 +6,7 @@
 */
 export default function Loading() {
   return (
-    <div className="mx-auto max-w-[900px] px-4 pt-4 pb-10 md:px-6" aria-busy="true">
+    <div className="mx-auto max-w-[900px] px-4 pt-4 pb-10 md:px-6">
       <h1 className="font-serif text-[34px] font-medium">History</h1>
       <p className="mt-1.5 mb-[18px] text-[15px] text-muted-foreground" role="status">
         Loading your checks…

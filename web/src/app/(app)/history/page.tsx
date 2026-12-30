@@ -10,6 +10,7 @@ import { getTimeZone } from "@/lib/timezone";
 import { groupByDay, time, weekday } from "@/lib/dates";
 import { languageName } from "@/lib/languages";
 import { Button } from "@/components/ui/button";
+import { SearchInput } from "@/components/history/SearchInput";
 
 export const metadata: Metadata = { title: "History" };
 
@@ -44,7 +45,8 @@ export default async function HistoryPage({
   return (
     <div className="mx-auto max-w-[900px] px-4 pt-4 pb-10 md:px-6">
       <h1 className="font-serif text-[34px] font-medium">History</h1>
-      <p className="mt-1.5 mb-[18px] text-[15px] text-muted-foreground">
+      {/* role="status": after a search or a filter, screen readers read the new count */}
+      <p className="mt-1.5 mb-[18px] text-[15px] text-muted-foreground" role="status">
         {total === 1 ? "1 check" : `${total} checks`}
         {filtered && " found"}
       </p>
@@ -58,19 +60,7 @@ export default async function HistoryPage({
             <label htmlFor="history-search" className="sr-only">
               Search your checks
             </label>
-            <input
-              id="history-search"
-              type="search"
-              name="q"
-              defaultValue={filters.query}
-              // defaultValue only applies when the input first appears. Navigating
-              // keeps the input, so a new key makes a fresh one: after Clear
-              // filters or Back, the box shows the URL's search, not the old words.
-              key={filters.query ?? ""}
-              maxLength={100}
-              placeholder="Search your checks"
-              className="h-11 min-w-0 flex-1 rounded-[10px] border border-input bg-field px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
-            />
+            <SearchInput id="history-search" query={filters.query ?? ""} />
             <Button type="submit" variant="outline" className="h-11">
               Search
             </Button>
@@ -152,11 +142,19 @@ export default async function HistoryPage({
       )}
 
       {checks.length === 0 &&
-        (filtered || page > 1 ? (
+        (filtered ? (
           <div className="rounded-[20px] border border-border bg-card p-6">
             <p className="text-[17px]">No checks match.</p>
             <Button asChild variant="outline" className="mt-4">
               <Link href="/history">Clear filters</Link>
+            </Button>
+          </div>
+        ) : page > 1 ? (
+          // A page number past the end (?page=3 with 25 checks): nothing was filtered.
+          <div className="rounded-[20px] border border-border bg-card p-6">
+            <p className="text-[17px]">No more checks.</p>
+            <Button asChild variant="outline" className="mt-4">
+              <Link href="/history">Back to the newest</Link>
             </Button>
           </div>
         ) : (

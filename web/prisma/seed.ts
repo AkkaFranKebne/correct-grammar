@@ -212,6 +212,17 @@ async function seedTestUser() {
     console.log("Test user: skipped (E2E_EMAIL and E2E_PASSWORD not set).");
     return;
   }
+  // The upsert below resets the account's password and makes it a USER, so
+  // it must never be pointed at a real account, the admin's above all.
+  if (email === process.env.ADMIN_EMAIL?.trim().toLowerCase()) {
+    throw new Error("E2E_EMAIL must not be ADMIN_EMAIL: the test user would replace the admin.");
+  }
+  // The CI values are public (.github/workflows/e2e.yml). Outside CI they'd put
+  // accounts with known passwords into Neon dev, and so into every preview.
+  const ciPasswords = ["ci-e2e-only-not-a-real-password", "ci-admin-only-not-a-real-password"];
+  if (!process.env.CI && [password, process.env.ADMIN_PASSWORD].some((value) => ciPasswords.includes(value ?? ""))) {
+    throw new Error("E2E_PASSWORD and ADMIN_PASSWORD must not be the CI values outside CI: choose your own.");
+  }
 
   // Created or updated, so a changed E2E_PASSWORD works after a re-run.
   const data = {
