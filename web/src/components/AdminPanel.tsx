@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,10 +30,14 @@ export default function AdminPanel({ initialUsers }: { initialUsers: User[] }) {
   const [newUserEmail, setNewUserEmail] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  // The clicked Remove button unmounts with its row; focus goes to the list, so a
+  // keyboard or screen reader user stays here instead of at the top of the page.
+  const listRef = useRef<HTMLUListElement>(null);
 
+  // The message stays until the next add or remove (both clear it first), so
+  // it doesn't vanish while someone is still reading it.
   const showMessage = (msg: string) => {
     setMessage(msg);
-    setTimeout(() => setMessage(""), 3000);
   };
 
   const addUser = async (e: React.FormEvent) => {
@@ -56,8 +60,8 @@ export default function AdminPanel({ initialUsers }: { initialUsers: User[] }) {
         const data = await response.json();
         setError(data.message || "Error adding user");
       }
-    } catch (err) {
-      setError(`Error adding user: ${err}`);
+    } catch {
+      setError("Couldn't add the user. Please try again.");
     }
   };
 
@@ -72,12 +76,13 @@ export default function AdminPanel({ initialUsers }: { initialUsers: User[] }) {
       if (response.ok) {
         setUsers(users.filter((user) => user.id !== userId));
         showMessage("User removed successfully");
+        listRef.current?.focus();
       } else {
         const data = await response.json();
         setError(data.message || "Error removing user");
       }
-    } catch (err) {
-      setError(`Error removing user: ${err}`);
+    } catch {
+      setError("Couldn't remove the user. Please try again.");
     }
   };
 
@@ -102,7 +107,7 @@ export default function AdminPanel({ initialUsers }: { initialUsers: User[] }) {
             aria-describedby="add-user-description"
           />
           <span id="add-user-description" className="sr-only">
-            Enter a valid email address for the new user (minimum 8 characters)
+            Enter a valid email address for the new user
           </span>
 
           <Button type="submit">
@@ -120,10 +125,7 @@ export default function AdminPanel({ initialUsers }: { initialUsers: User[] }) {
           <AlertDescription id="admin-error">{error}</AlertDescription>
         </Alert>
       )}
-      <ul
-        className="space-y-2"
-        aria-label="Users"
-      >
+      <ul ref={listRef} tabIndex={-1} className="space-y-2 outline-hidden" aria-label="Users">
         {users.map((user) => (
           <li
             key={user.id}
@@ -135,6 +137,7 @@ export default function AdminPanel({ initialUsers }: { initialUsers: User[] }) {
             <Button
               onClick={() => removeUser(user.id)}
               variant="destructive"
+              aria-label={`Remove ${user.email}`}
             >
               Remove
             </Button>

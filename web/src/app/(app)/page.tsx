@@ -5,5 +5,11 @@ import GrammarChecker from "@/components/GrammarChecker";
 // requireUser() sends everyone else to sign-in.
 export default async function Home() {
   await requireUser();
-  return <GrammarChecker />;
+  return (
+    <>
+      {/* One page heading for screen readers; the two panels are h2s under it. */}
+      <h1 className="sr-only">Check your text</h1>
+      <GrammarChecker />
+    </>
+  );
 }
