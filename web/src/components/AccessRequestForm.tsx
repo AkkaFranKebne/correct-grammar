@@ -33,10 +33,10 @@ export default function AccessRequestForm() {
         setError(data.message || "An error occurred");
       }
     } catch {
-      // fetch failed (offline) or the answer wasn't JSON (a 500 page). The caught
-      // value is an Error object, not text: rendering it would crash the form, and
-      // its message could show internals. A fixed message says what to do instead.
-      setError("Couldn't send your request. Check your connection and try again.");
+      // fetch failed (offline) or the answer wasn't JSON (a 500 page); the message
+      // doesn't guess which. The caught value is an Error object, not text: rendering
+      // it would crash the form, and its message could show internals.
+      setError("Couldn't send your request. Please try again.");
     }
   };
 

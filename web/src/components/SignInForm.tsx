@@ -8,11 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
-interface SignInFormProps {
-  onUserNotFound: () => void;
-}
-
-export default function SignInForm({ onUserNotFound }: SignInFormProps) {
+export default function SignInForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -20,6 +16,8 @@ export default function SignInForm({ onUserNotFound }: SignInFormProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Cleared on every submit, so a message never outlives the try it was about,
+    // and the same message is announced again on a second try.
     setError("");
 
     const result = await signIn("credentials", {
@@ -30,8 +28,8 @@ export default function SignInForm({ onUserNotFound }: SignInFormProps) {
 
     if (result?.error) {
       if (result.error === "User not found") {
-        // if the user is not found, show the access request form
-        onUserNotFound();
+        // The Request Access button below the form leads on from here.
+        setError("No account uses this email. You can ask for access below.");
       } else {
         setError("Invalid email or password");
       }
