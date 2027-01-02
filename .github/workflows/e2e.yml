@@ -22,20 +22,42 @@ concurrency:
 
 jobs:
   # Against the dev server, not a build: the build needs a Storyblok token CI lacks (see ci.yml).
-  # The tests so far need no database: a signed-out visit never queries it.
+  # The signed-in tests use a throwaway Postgres, migrated and seeded below.
   e2e:
     defaults:
       run:
         working-directory: web
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      # An empty database for this run only; it's gone when the job ends.
+      # Pinned by digest like the actions: a tag can be moved to another image.
+      postgres:
+        image: postgres:17.12-alpine3.24@sha256:b1a82bbd00d3a590fa07ae000cf6043af30b41589fe4d1bfc758239d5ea610d7
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        # The job waits until Postgres accepts connections.
+        options: >-
+          --health-cmd "pg_isready -U ci"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 20
     env:
-      # Test-only values, not secrets: next-auth needs a secret to sign session cookies,
-      # and Prisma needs a URL to start (nothing connects to it in these tests).
+      # Test-only values, not secrets: they unlock nothing outside this job's
+      # throwaway database. next-auth signs session cookies with the secret; the
+      # seed creates the admin and the test user the signed-in tests sign in as.
       NEXTAUTH_SECRET: ci-e2e-only-not-a-real-secret
       NEXTAUTH_URL: http://localhost:3000
       DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
       DATABASE_URL_UNPOOLED: postgresql://ci:ci@localhost:5432/ci
+      ADMIN_EMAIL: admin@example.test
+      ADMIN_PASSWORD: ci-admin-only-not-a-real-password
+      E2E_EMAIL: e2e@example.test
+      E2E_PASSWORD: ci-e2e-only-not-a-real-password
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,5 +68,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npx prisma migrate deploy # the same migrations as production
+      - run: npx prisma db seed # the admin, sample checks and the test user
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

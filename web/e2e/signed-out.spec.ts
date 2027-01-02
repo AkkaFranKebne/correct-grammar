@@ -8,6 +8,11 @@ test("the home page sends a signed-out visitor to sign-in", async ({ page }) => 
   await expect(page).toHaveURL(/\/auth\/signin/);
 });
 
+test("History sends a signed-out visitor to sign-in", async ({ page }) => {
+  await page.goto("/history");
+  await expect(page).toHaveURL(/\/auth\/signin/);
+});
+
 test("the admin page sends a signed-out visitor to sign-in", async ({ page }) => {
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/auth\/signin/);

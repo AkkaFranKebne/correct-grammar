@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ListChecks, Users } from "lucide-react";
+import { History, ListChecks, Users } from "lucide-react";
 import { cn } from "cn";
 
 /*
@@ -13,7 +13,7 @@ import { cn } from "cn";
 
 // Icons are named, not passed as components: props from a Server Component
 // must be plain data, and a component (a function) can't be sent.
-const icons = { check: ListChecks, admin: Users } as const;
+const icons = { check: ListChecks, history: History, admin: Users } as const;
 
 export type NavItem = { href: string; label: string; icon: keyof typeof icons };
 
