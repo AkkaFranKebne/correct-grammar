@@ -64,6 +64,7 @@ export default async function HistoryPage({
               id="history-search"
               query={filters.query ?? ""}
               filters={historyHref({ language: filters.language, query: filters.query })}
+              clearedHref={historyHref({ language: filters.language })}
             />
             <Button type="submit" variant="outline" className="h-11">
               Search

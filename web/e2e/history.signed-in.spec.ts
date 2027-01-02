@@ -102,6 +102,29 @@ test("words typed but not sent go when the filters change", async ({ page }) => 
   await expect(searchBox(page)).toHaveValue("");
 });
 
+test("emptying the search box shows the whole list again and keeps the language", async ({ page }) => {
+  // fill("") fires the same input event as the browser's X button; Escape clears a search field too.
+  await page.goto("/history?lang=en&q=report");
+  await expect(page.getByText("1 check found")).toBeVisible();
+  await searchBox(page).fill("");
+  await expect(page).toHaveURL(/\/history\?lang=en$/);
+  await expect(page.getByText("23 checks found")).toBeVisible();
+
+  await page.goto("/history?q=report");
+  await searchBox(page).press("Escape");
+  await expect(page).toHaveURL(/\/history$/);
+  await expect(page.getByText("25 checks", { exact: true })).toBeVisible();
+  await expect(searchBox(page)).toBeFocused();
+});
+
+test("typing in the search box doesn't navigate until it's sent", async ({ page }) => {
+  await page.goto("/history?q=report");
+  await searchBox(page).press("End");
+  await searchBox(page).pressSequentially("s");
+  await expect(searchBox(page)).toHaveValue("reports");
+  await expect(page).toHaveURL(/\/history\?q=report$/);
+});
+
 test("% and _ are searched as plain characters, not wildcards", async ({ page }) => {
   // No check contains them; as LIKE wildcards they would match every check.
   for (const query of ["%", "_"]) {
