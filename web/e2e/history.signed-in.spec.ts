@@ -66,7 +66,7 @@ test("English means UK and US together", async ({ page }) => {
 test("search finds words in the checks and keeps the language filter", async ({ page }) => {
   await page.goto("/history?lang=en");
   await searchBox(page).fill("report");
-  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
 
   await expect(page).toHaveURL(/\/history\?lang=en&q=report$/);
   await expect(page.getByText("1 check found")).toBeVisible();
@@ -102,19 +102,35 @@ test("words typed but not sent go when the filters change", async ({ page }) => 
   await expect(searchBox(page)).toHaveValue("");
 });
 
-test("emptying the search box shows the whole list again and keeps the language", async ({ page }) => {
-  // fill("") fires the same input event as the browser's X button; Escape clears a search field too.
+test("Clear search and Escape show the whole list again and keep the language", async ({ page }) => {
   await page.goto("/history?lang=en&q=report");
   await expect(page.getByText("1 check found")).toBeVisible();
-  await searchBox(page).fill("");
+  await page.getByRole("button", { name: "Clear search" }).click();
   await expect(page).toHaveURL(/\/history\?lang=en$/);
   await expect(page.getByText("23 checks found")).toBeVisible();
+  await expect(searchBox(page)).toHaveValue("");
+  await expect(searchBox(page)).toBeFocused(); // the button is gone, focus stays in the box
+  await expect(page.getByRole("button", { name: "Clear search" })).toHaveCount(0);
 
   await page.goto("/history?q=report");
   await searchBox(page).press("Escape");
   await expect(page).toHaveURL(/\/history$/);
   await expect(page.getByText("25 checks", { exact: true })).toBeVisible();
   await expect(searchBox(page)).toBeFocused();
+});
+
+test("deleting the search word by word only edits it, and keeps what's typed", async ({ page }) => {
+  // Backspace to empty, then a new word at once: nothing navigates until it's sent.
+  await page.goto("/history?q=report");
+  await expect(page.getByText("1 check found")).toBeVisible();
+  await searchBox(page).press("End"); // focusing puts the caret at the start
+  for (let i = 0; i < "report".length; i++) await searchBox(page).press("Backspace");
+  await searchBox(page).pressSequentially("roses");
+  await expect(searchBox(page)).toHaveValue("roses");
+  await expect(page).toHaveURL(/\/history\?q=report$/);
+  await searchBox(page).press("Enter");
+  await expect(page).toHaveURL(/\/history\?q=roses$/);
+  await expect(searchBox(page)).toHaveValue("roses");
 });
 
 test("typing in the search box doesn't navigate until it's sent", async ({ page }) => {
