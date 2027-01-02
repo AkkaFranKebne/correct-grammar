@@ -8,9 +8,9 @@ export default async function SignInPage() {
 
   // passing only part of the data  from Storyblock to the component
   return (
-    <div>
+    <main>
       <SignInPanel title={headline} />
-    </div>
+    </main>
   );
 }
 

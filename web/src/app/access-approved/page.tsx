@@ -17,11 +17,11 @@ export const metadata: Metadata = {
 
 export default function AccessApprovedPage() {
   return (
-    <div className="container mx-auto p-4 flex items-center justify-center min-h-screen">
+    <main className="container mx-auto p-4 flex items-center justify-center min-h-screen">
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle className="text-2xl font-bold text-center">
-            Access Approved
+            <h1>Access Approved</h1>
           </CardTitle>
           <CardDescription className="text-center">
             {"The user's access has been successfully approved."}
@@ -37,6 +37,6 @@ export default function AccessApprovedPage() {
           </Button>
         </CardContent>
       </Card>
-    </div>
+    </main>
   );
 }

@@ -32,9 +32,11 @@ export default function AccessRequestForm() {
       } else {
         setError(data.message || "An error occurred");
       }
-      // @ts-expect-error temporary fix
-    } catch (error: string) {
-      setError(error);
+    } catch {
+      // fetch failed (offline) or the answer wasn't JSON (a 500 page). The caught
+      // value is an Error object, not text: rendering it would crash the form, and
+      // its message could show internals. A fixed message says what to do instead.
+      setError("Couldn't send your request. Check your connection and try again.");
     }
   };
 

@@ -76,17 +76,10 @@ export default function GrammarChecker() {
     // send text to the API for grammar checking
     complete(inputText);
     if (outputRef.current) {
-      // moving focus to the output div after pressing Enter
+      // moving focus to the output div after pressing Enter. The region is
+      // aria-live, so the corrected text is read once it arrives. (Its label stays
+      // fixed: copying the text into the label read out the previous result.)
       outputRef.current.focus();
-      // Add a slight delay to ensure the new content is read - ensures that the new content is available when the label is updated, prompting screen readers to announce the change
-      setTimeout(() => {
-        if (outputRef.current) {
-          outputRef.current.setAttribute(
-            "aria-label",
-            "Corrected text output: " + (completion || "")
-          );
-        }
-      }, 100);
     }
   };
 
@@ -245,7 +238,7 @@ export default function GrammarChecker() {
             <Card className="flex flex-col">
               <CardHeader>
                 <CardTitle className="flex justify-between items-center text-lg font-semibold min-h-11">
-                  <h1>Input Text</h1>
+                  <h2>Input Text</h2>
                   {/* AnimatePresence handles the mounting/unmounting of the clear button */}
                   <AnimatePresence>
                     {inputText && (
@@ -332,7 +325,7 @@ export default function GrammarChecker() {
             <Card className="flex flex-col">
               <CardHeader>
                 <CardTitle className="flex justify-between items-center text-lg font-semibold min-h-11">
-                  <h1>Corrected Text</h1>
+                  <h2>Corrected Text</h2>
                   {/* AnimatePresence for the action buttons that appear when there's output */}
                   <AnimatePresence>
                     {completion && (

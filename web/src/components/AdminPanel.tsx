@@ -31,9 +31,10 @@ export default function AdminPanel({ initialUsers }: { initialUsers: User[] }) {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
+  // The message stays until the next add or remove (both clear it first), so
+  // it doesn't vanish while someone is still reading it.
   const showMessage = (msg: string) => {
     setMessage(msg);
-    setTimeout(() => setMessage(""), 3000);
   };
 
   const addUser = async (e: React.FormEvent) => {
@@ -56,8 +57,8 @@ export default function AdminPanel({ initialUsers }: { initialUsers: User[] }) {
         const data = await response.json();
         setError(data.message || "Error adding user");
       }
-    } catch (err) {
-      setError(`Error adding user: ${err}`);
+    } catch {
+      setError("Couldn't add the user. Check your connection and try again.");
     }
   };
 
@@ -76,8 +77,8 @@ export default function AdminPanel({ initialUsers }: { initialUsers: User[] }) {
         const data = await response.json();
         setError(data.message || "Error removing user");
       }
-    } catch (err) {
-      setError(`Error removing user: ${err}`);
+    } catch {
+      setError("Couldn't remove the user. Check your connection and try again.");
     }
   };
 
@@ -102,7 +103,7 @@ export default function AdminPanel({ initialUsers }: { initialUsers: User[] }) {
             aria-describedby="add-user-description"
           />
           <span id="add-user-description" className="sr-only">
-            Enter a valid email address for the new user (minimum 8 characters)
+            Enter a valid email address for the new user
           </span>
 
           <Button type="submit">
@@ -135,6 +136,7 @@ export default function AdminPanel({ initialUsers }: { initialUsers: User[] }) {
             <Button
               onClick={() => removeUser(user.id)}
               variant="destructive"
+              aria-label={`Remove ${user.email}`}
             >
               Remove
             </Button>
