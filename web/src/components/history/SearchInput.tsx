@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
 /*
-  History's search box. A client island only to keep one input mounted:
-  after Enter (a client-side navigation to ?q=…) it keeps focus, and after
-  Clear filters or Back it shows the URL's search, not the old words.
+  History's search box. A client island for two reasons: it keeps one input
+  mounted (after Enter, a client-side navigation to ?q=…, it keeps focus, and
+  after Clear filters or Back it shows the URL's search, not the old words), and
+  it runs its own Clear search button and Escape.
   `query` is the search in the URL. `filters` names all of the URL's filters
   (search and language): whenever it changes, the box shows `query` again, so
   words typed but never sent go too ("adjust state when a prop changes", no
@@ -52,7 +53,7 @@ export function SearchInput({
         value={value}
         onChange={(event) => setValue(event.target.value)}
         onKeyDown={(event) => {
-          if (event.key === "Escape" && value) {
+          if (event.key === "Escape" && (value || query)) {
             event.preventDefault(); // we clear it ourselves, and navigate too
             clear();
           }
@@ -60,9 +61,10 @@ export function SearchInput({
         maxLength={100}
         placeholder="Search your checks"
         // The browser's own X is hidden: it can't be told apart from Backspace.
-        className="h-11 min-w-0 flex-1 rounded-[10px] border border-input bg-field pr-11 pl-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none"
+        className="h-11 min-w-0 flex-1 rounded-[10px] border border-input bg-field pr-11 pl-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-cancel-button]:[-webkit-appearance:none]"
       />
-      {value && (
+      {/* Also when the box was emptied by hand but the URL still has a search. */}
+      {(value || query) && (
         <button
           type="button"
           onClick={clear}

@@ -133,6 +133,15 @@ test("deleting the search word by word only edits it, and keeps what's typed", a
   await expect(searchBox(page)).toHaveValue("roses");
 });
 
+test("an emptied box still offers Clear search while the URL has a search", async ({ page }) => {
+  await page.goto("/history?q=report");
+  await searchBox(page).fill("");
+  await expect(page).toHaveURL(/\/history\?q=report$/); // emptying alone doesn't navigate
+  await page.getByRole("button", { name: "Clear search" }).click();
+  await expect(page).toHaveURL(/\/history$/);
+  await expect(page.getByRole("button", { name: "Clear search" })).toHaveCount(0);
+});
+
 test("typing in the search box doesn't navigate until it's sent", async ({ page }) => {
   await page.goto("/history?q=report");
   await searchBox(page).press("End");
