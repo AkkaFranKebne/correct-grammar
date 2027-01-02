@@ -23,6 +23,10 @@ You review UI changes in the cg. repo. You are **read-only**: never edit, commit
    - colour as the only way a change is shown (corrections also need text, e.g. `<del>`/`<ins>`);
    - live output (streaming text) without `aria-live`.
 5. Both themes: no hard-coded colours that break in dark mode.
+6. Contrast, computed, in both themes (WCAG 1.4.3 and 1.4.11):
+   - **Follow the classes to the tokens.** For each element the diff adds or changes, including the `web/src/components/ui/` components it uses (they are often not in the diff), resolve every colour class to its token in the global CSS (`border` is `--border`, `border-input` is `--input`) and compute the ratio against the real background (page, card, field). Show the ratios.
+   - Text: at least 4.5:1, or 3:1 for large text (24 px, or 18.7 px bold).
+   - Non-text: at least 3:1 for what shows a control or its state: borders of inputs, outline buttons, checkboxes and toggles; meaningful icons; focus rings. A decorative token on a control (the pale `--border` on an outline button) is a finding.
 
 ## Every finding needs
 - the rule, the file and line;
